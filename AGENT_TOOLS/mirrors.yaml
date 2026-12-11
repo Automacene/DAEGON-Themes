@@ -1,0 +1,26 @@
+# The skills and hooks AGENT_TOOLS keeps copies of, and where each original lives. sync_tools.py keeps each pair the
+# same.
+# The skills and hooks for making a DAEGON theme, copied into AGENT_TOOLS so any agent (Claude, Codex or another) has
+# them in the repo. 'original' is where Claude uses them on the designer's machine; 'copy' is the repo's copy. sync_tools.py
+# copies original -> copy (or copy -> original with --from-repo). The skill_keeper hook stops a turn once when a pair
+# differs. The designer, 2026-12-10: when a skill is edited, edit these as well so it is always updated.
+pairs:
+  - original: ~/.claude/skills/daegon-themes
+    copy: skills/daegon-themes
+  - original: ~/.claude/skills/atomic-ui
+    copy: skills/atomic-ui
+  - original: ~/.claude/skills/skill-keeper
+    copy: skills/skill-keeper
+  - original: ~/.claude/hooks/skill_keeper
+    copy: hooks/skill_keeper
+  - original: ~/.claude/skills/daegon-themes-build-pieces
+    copy: skills/daegon-themes-build-pieces
+  - original: ~/.claude/skills/daegon-themes-new-theme
+    copy: skills/daegon-themes-new-theme
+  - original: ~/.claude/skills/daegon-themes-run
+    copy: skills/daegon-themes-run
+  - original: ~/.claude/hooks/themes_router
+    copy: hooks/themes_router
+skip:
+  - __pycache__
+  - .pyc

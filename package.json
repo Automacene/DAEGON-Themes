@@ -1,0 +1,23 @@
+{
+  "name": "daegon-themes",
+  "version": "0.1.0",
+  "private": true,
+  "description": "DAEGON Themes: the theme library and the tools that turn a finished DAEGON backend into a plug list and a blueprint, check a theme against them, and draw the app in it. Raw Node, no framework.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "survey": "node AGENT_TOOLS/survey/survey.mjs",
+    "blueprint": "node AGENT_TOOLS/blueprint/make_blueprint.mjs",
+    "check": "node AGENT_TOOLS/check/check.mjs",
+    "score": "node AGENT_TOOLS/check/score.mjs",
+    "components": "node AGENT_TOOLS/builder/build_components.mjs daegon_terminal",
+    "all": "npm run survey && npm run blueprint && npm run components && npm run check",
+    "preview": "node AGENT_TOOLS/builder/serve.mjs 8787",
+    "sync": "node AGENT_TOOLS/sync_tools.mjs"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
+  }
+}

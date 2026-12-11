@@ -1,0 +1,9 @@
+/* daegon_terminal atoms: animation times. Every duration in the theme is one of these; nothing else names ms. */
+:root {
+  --duration-instant: 0ms;     /* no animation: reduced motion uses this */
+  --duration-fast: 90ms;       /* hover and selection fills, colour changes */
+  --duration-medium: 180ms;    /* a screen or a panel appearing */
+  --duration-slow: 320ms;      /* something that should be noticed: a reply, an armed danger button */
+  --duration-stagger: 30ms;    /* the step between list rows when a list appears row by row */
+  --duration-blink: 1000ms;    /* one full caret blink */
+}

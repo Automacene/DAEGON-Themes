@@ -1,0 +1,3 @@
+/* Fact (organism): one label and its value. Only token variables (atoms/*.css). The one place this piece's look is written. */
+.fact-label { color: var(--color-text-muted); }
+.fact-value { margin: 0; color: var(--color-text-strong); }

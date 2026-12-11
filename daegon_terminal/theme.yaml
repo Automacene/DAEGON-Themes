@@ -1,0 +1,204 @@
+# daegon_terminal: the theme's manifest. Which file is which piece, the controls, the marks, the danger second press,
+# navigation, and which required pieces it provides.
+format: 2
+name: daegon_terminal
+title: DAEGON Terminal
+version: 0.1.0
+description: 'DAEGON Control as a centered terminal menu: white text on near-black, an arrow then text for the selected line, outline buttons that fill when selected, intentional white space.'
+made: 2026-12-10, from the approved mockup v2 (mockup/)
+atoms: atoms/main.css
+molecules:
+  Text:
+    style: molecules/Text.css
+  Caret:
+    style: molecules/Caret.css
+  Mark:
+    style: molecules/Mark.css
+  Rule:
+    style: molecules/Rule.css
+  Field:
+    style: molecules/Field.css
+  Key:
+    style: molecules/Key.css
+  Button:
+    script: molecules/Button.ts
+    style: molecules/Button.css
+  FieldLine:
+    style: molecules/FieldLine.css
+  Required:
+    style: molecules/Required.css
+  Default:
+    style: molecules/Default.css
+  Limits:
+    style: molecules/Limits.css
+  Toggle:
+    style: molecules/Toggle.css
+  FieldKind:
+    style: molecules/FieldKind.css
+  More:
+    style: molecules/More.css
+  Values:
+    style: molecules/Values.css
+  Locked:
+    style: molecules/Locked.css
+  Scrollbar:
+    style: molecules/Scrollbar.css
+organisms:
+  MenuRow:
+    style: organisms/MenuRow.css
+  PathPart:
+    style: organisms/PathPart.css
+  Fact:
+    style: organisms/Fact.css
+  LogLine:
+    style: organisms/LogLine.css
+  KeyHint:
+    style: organisms/KeyHint.css
+  Head:
+    style: organisms/Head.css
+  Path:
+    style: organisms/Path.css
+  Menu:
+    style: organisms/Menu.css
+  Facts:
+    style: organisms/Facts.css
+  LogLines:
+    style: organisms/LogLines.css
+  Says:
+    style: organisms/Says.css
+  Fields:
+    style: organisms/Fields.css
+  Actions:
+    style: organisms/Actions.css
+  Reply:
+    style: organisms/Reply.css
+  Keys:
+    style: organisms/Keys.css
+  Form:
+    style: organisms/Form.css
+  MultiValue:
+    style: organisms/MultiValue.css
+  ValueList:
+    style: organisms/ValueList.css
+  Table:
+    style: organisms/Table.css
+  Logs:
+    style: organisms/Logs.css
+  Checks:
+    style: organisms/Checks.css
+  Status:
+    style: organisms/Status.css
+  Done:
+    style: organisms/Done.css
+  Settings:
+    style: organisms/Settings.css
+  Secret:
+    style: organisms/Secret.css
+  Working:
+    style: organisms/Working.css
+  Error:
+    style: organisms/Error.css
+  Offline:
+    style: organisms/Offline.css
+templates:
+  terminal:
+    markup: templates/terminal/layout.html
+    style: templates/terminal/layout.css
+    slots: templates/terminal/slots.yaml
+default_template: terminal
+controls:
+  move_down:
+    - ArrowDown
+  move_up:
+    - ArrowUp
+  choose:
+    - ArrowRight
+  back:
+    - ArrowLeft
+  mouse:
+    point: select
+    click: choose
+    path_click: back_to_that_level
+  # note: The designer, 2026-12-10: right arrow chooses, left arrow goes back; Enter and Escape do nothing.
+key_hints:
+  - [↑ ↓, move]
+  - [→, choose]
+  - [←, back]
+marks:
+  selected: '>'
+  path_separator: /
+  danger: '! '
+  log: '$ '
+  reply: '> '
+  field: '> '
+  empty_value: '-'
+  state:
+    fine: '● '
+    waiting: '○ '
+    trouble: '✕ '
+  working: '… '
+  add: '+ '
+  more: '+ '
+  remove: ← remove
+  opens: ' ›'
+  'yes': '● '
+  'no': '○ '
+provides:
+  # Which required piece (AGENT_TOOLS/check/required_components.json) this theme has, and where: a molecule, an
+  # organism, a template or a theme setting. Check fails the theme for every required piece missing here.
+  menu.row: organisms/MenuRow
+  path: organisms/Path
+  keys: organisms/Keys
+  reply: organisms/Reply
+  says: organisms/Says
+  button: molecules/Button
+  button.danger: molecules/Button (danger)
+  confirm: danger.confirm second_press
+  input.text: molecules/Field
+  value.item: organisms/Facts
+  value.state: marks.state
+  value.empty: marks.empty_value
+  template: templates/terminal
+  working: organisms/Working
+  locked: molecules/Locked
+  input.number: molecules/Limits
+  input.yes_no: molecules/Toggle
+  input.choice: molecules/FieldLine (opens one level down)
+  input.list: organisms/MultiValue
+  input.item: organisms/MultiValue (key = value)
+  input.address: molecules/FieldKind
+  input.state: molecules/FieldLine + marks.state
+  input.required: molecules/Required
+  input.default: molecules/Default
+  input.pick: molecules/FieldLine (pick from a list, one level down)
+  form: organisms/Form
+  form.more: molecules/More
+  value.text: molecules/Values
+  value.number: molecules/Values
+  value.yes_no: molecules/Values + marks.yes/no
+  value.address: molecules/Values
+  value.list: organisms/ValueList
+  view.done: organisms/Done
+  view.table: organisms/Table
+  view.logs: organisms/Logs
+  view.check: organisms/Checks
+  view.settings: organisms/Settings
+  view.status: organisms/Status
+  view.secret: organisms/Secret
+  error: organisms/Error
+  not_connected: organisms/Offline
+  scrollbar: molecules/Scrollbar
+danger:
+  confirm: second_press
+  timeout_ms: 3000
+  armed_label: 'press again: {label}'
+  armed_reply: '{label}: press again to confirm'
+navigation:
+  rule: chain
+  # note: The designer, 2026-12-10: go down as far as the app goes and back up the same way; nothing moves you outside the
+  # chain you came down. No jumps, no links elsewhere, no depth limit.
+# structure: One folder per atomic level (The designer, 2026-12-10): atoms = the tokens (atoms/: colors, typography, spacing,
+# sizes, durations, easings, animations (the movement types); main.css imports them); molecules = clusters of atoms (a
+# button is color + typography + spacing); organisms = built from atoms and molecules; templates = screen layouts with
+# named slots. types/ holds the TypeScript shapes the pieces share; generated/ holds the JavaScript built from the
+# TypeScript (never edit it); mockup/ is the approved mockup.

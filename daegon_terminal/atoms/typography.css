@@ -1,0 +1,9 @@
+/* daegon_terminal typography. Every value lives in exactly one token file; components read only these variables. */
+:root {
+  --type-font: "JetBrains Mono", "IBM Plex Mono", "Cascadia Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+  --type-size-small: 12px;
+  --type-size-body: 15px;
+  --type-size-title: 15px;
+  --type-tracking-title: 0.24em;
+  --type-line-height: 1.75;
+}

@@ -1,0 +1,10 @@
+/* MenuRow (organism): one line of a menu: arrow, label, words on the right. Only token variables (atoms/*.css). The one place this piece's look is written. */
+.row {
+  display: grid; grid-template-columns: var(--size-caret) 1fr auto; align-items: baseline;
+  color: var(--color-text-muted); cursor: pointer; transition: color var(--duration-fast) var(--ease-standard);
+}
+.row-meta { color: var(--color-text-dim); font-size: var(--type-size-small); }
+.row.is-selected { color: var(--color-text-strong); }
+.row.is-selected .caret { visibility: visible; }
+.row.is-selected .row-meta { color: var(--color-text-muted); }
+.row-gap { height: var(--space-md); }

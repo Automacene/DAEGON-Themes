@@ -1,0 +1,10 @@
+/* daegon_terminal sizes. Every value lives in exactly one token file; components read only these variables. */
+:root {
+  --size-column: 680px;
+  --size-detail: 320px;      /* the detail panel beside the view: the facts of the item in focus (The designer, 2026-12-10) */
+  --size-caret: 3ch;
+  --size-control: 32px;
+  --size-outline: 1px;
+  --size-scrollbar: 6px;     /* the thickness of a scrollbar, vertical and horizontal (The designer, 2026-12-10) */
+  --size-screen: 100dvh;   /* the whole window, top to bottom: the terminal's fixed height (The designer, 2026-12-10) */
+}

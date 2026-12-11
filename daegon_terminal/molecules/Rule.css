@@ -1,0 +1,2 @@
+/* Rule (molecule): a thin line between regions. Only token variables (atoms/*.css). The one place this piece's look is written. */
+.rule { border: 0; border-top: var(--size-outline) solid var(--color-line); margin: 0; }

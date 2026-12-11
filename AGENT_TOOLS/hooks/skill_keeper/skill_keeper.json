@@ -1,0 +1,109 @@
+{
+  "_what": "Settings for skill_keeper.py (The designer, 2026-12-10): keep the skills current and well organized, and keep the DAEGON-Themes repo organized. Limits chosen by Claude; change them here.",
+  "limits": {
+    "skill_md_lines": 500,
+    "skill_description_chars": 1024,
+    "code_file_lines": 400,
+    "doc_file_lines": 800
+  },
+  "code_exts": [
+    ".py",
+    ".js",
+    ".mjs",
+    ".ts",
+    ".tsx",
+    ".jsx",
+    ".sh",
+    ".rs",
+    ".css",
+    ".svelte",
+    ".vue"
+  ],
+  "skill_dirs_allowed": [
+    "reference",
+    "references",
+    "scripts",
+    "examples",
+    "assets",
+    "library",
+    "templates"
+  ],
+  "strict_skills": [
+    "atomic-ui",
+    "daegon-themes",
+    "skill-keeper",
+    "daegon-themes-build-pieces",
+    "daegon-themes-new-theme",
+    "daegon-themes-run"
+  ],
+  "keep_current": [
+    {
+      "skill": "daegon-themes",
+      "skill_file": "~/.claude/skills/daegon-themes/SKILL.md",
+      "watch": [
+        "<drive>/DAEGON-Themes"
+      ],
+      "words": [
+        "daegon.?themes?",
+        "themes?",
+        "theming",
+        "blueprint",
+        "plug ?list",
+        "plugs?",
+        "sockets?",
+        "survey",
+        "frames?",
+        "tokens?",
+        "builder",
+        "theme library",
+        "wiring list",
+        "nix ?os",
+        "agent.?tools"
+      ],
+      "prompt_by": "themes_router",
+      "_prompt_by": "Its message line comes from the themes_router hook (the master control), so the keeper prints none for it."
+    }
+  ],
+  "repos": [
+    {
+      "name": "DAEGON-Themes",
+      "root": "<drive>/DAEGON-Themes",
+      "root_files_allowed": [
+        "README.md",
+        "LICENSE",
+        "LICENSE.md",
+        ".gitignore",
+        ".gitattributes",
+        "package.json",
+        "package-lock.json"
+      ],
+      "root_dirs_allowed": [
+        ".git",
+        ".claude",
+        "NOTES",
+        "AGENT_TOOLS",
+        "node_modules"
+      ],
+      "theme_dir_name": "^daegon_[a-z0-9_]+$",
+      "_theme_note": "The designer, 2026-12-10: every theme is its own folder at the top of the repo, named daegon_<name> (daegon_terminal); there is no themes/ folder. Each is self-contained.",
+      "_root_dirs_note": "Add a folder here when the designer agrees to it (for example one per program: survey, check, builder, kit).",
+      "_node_note": "The designer, 2026-12-10: the tools are raw Node (Tauri builds); package.json and its lock at the top, node_modules from npm install (ignored by git)."
+    }
+  ],
+  "mirrors_file": "<drive>/DAEGON-Themes/AGENT_TOOLS/mirrors.yaml",
+  "_mirrors": "Pairs of original skills/hooks and their AGENT_TOOLS copies; the stop hook flags a pair that differs after a session touched either side (The designer, 2026-12-10).",
+  "master_controls": [
+    {
+      "skill": "daegon-themes",
+      "routes_file": "~/.claude/skills/daegon-themes/reference/routes.yaml",
+      "routed_skills": [
+        "atomic-ui",
+        "skill-keeper",
+        "daegon-themes-build-pieces",
+        "daegon-themes-new-theme",
+        "daegon-themes-run"
+      ]
+    }
+  ],
+  "_master_controls": "The designer, 2026-12-10: one master control skill directs everything; hooks point to only what a moment needs. For a master and the skills it routes, the keeper checks the routes are complete (every reference file linked from the master's SKILL.md, every routed skill named there, every route's targets exist) and does NOT count script lines: scripts are run, not read."
+}

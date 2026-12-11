@@ -1,0 +1,6 @@
+/* PathPart (organism): one level of the path; levels above the current one can be clicked to go back up. Only token variables (atoms/*.css). The one place this piece's look is written. */
+.path-part { color: var(--color-text-muted); }
+.path-part.is-current { color: var(--color-text-strong); }
+.path-part.is-link { cursor: pointer; transition: color var(--duration-fast) var(--ease-standard); }
+.path-part.is-link:hover { color: var(--color-text-strong); }
+.path-sep { color: var(--color-text-dim); margin: 0 var(--space-sm); }

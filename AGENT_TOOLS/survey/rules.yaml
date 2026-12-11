@@ -1,0 +1,52 @@
+# Survey's rules: label words, how shapes are guessed from types and names, and the words that mark danger.
+# Survey's rules for guessing a plug's shape and whether an action is dangerous. Every guess is marked as a guess in
+# the plug list (basis: type, name or spec). Change the words here, not in the code.
+shape_by_type:
+  bool: yes/no
+  int: number
+  float: number
+  list: list
+  object: item
+  dict: item
+  string: text
+  str: text
+  integer: number
+  number: number
+  boolean: yes/no
+  array: list
+shape_by_name:
+  - shape: address
+    words:
+      - path
+      - folder
+      - dir
+      - file
+      - url
+      - link
+      - html
+      - out
+  - shape: state
+    words:
+      - state
+      - status
+      - phase
+      - verdict
+danger_words:
+  - delete
+  - clear
+  - remove
+  - revoke
+  - apply
+  - cancel
+  - tidy
+  - reset
+  - wipe
+  - overwrite
+  - kill
+  - stop
+label_words:
+  dev: Dev
+  ui: UI
+  moto: Moto
+  wf: workflow
+  tz: time zone

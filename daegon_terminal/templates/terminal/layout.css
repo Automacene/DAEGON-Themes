@@ -1,0 +1,32 @@
+/* daegon_terminal layout "terminal": where the regions sit. Only token variables. */
+html, body { height: 100%; margin: 0; background: var(--color-ground); }
+* { box-sizing: border-box; }
+/* Three fixed columns (The designer, 2026-12-10): the center column keeps one width (--size-column) and stays in the
+   middle of the screen; the left and right panels have columns of their own (--size-detail), so a panel filling or
+   emptying never moves anything. The terminal fills the screen top to bottom and keeps that height: a long screen
+   scrolls inside the view or inside its panel, so the head stays at the top and the reply and key hints at the
+   bottom. */
+.frame-screen { height: var(--size-screen); display: grid; justify-content: center; column-gap: var(--space-breath);
+  grid-template-columns: var(--size-detail) var(--size-column) var(--size-detail);
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  grid-template-areas: ". head ." ". path ." "left view right" ". reply ." ". keys .";
+  padding: var(--space-xl) var(--space-lg); background: var(--color-ground); }
+.frame-center-head { grid-area: head; }
+.frame-center-path { grid-area: path; }
+.frame-center-reply { grid-area: reply; }
+.frame-center-keys { grid-area: keys; justify-content: center; }   /* the key hints centered in the center column */
+/* Breathing room: every element the view holds (says, menu, fields, facts, buttons) is set apart by one gap. */
+.frame-center-view { grid-area: view; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-breath);
+  scrollbar-gutter: stable; padding-right: var(--space-sm); }   /* the scrollbar gets its own room: text never runs under it */
+/* The side panels (information beside the work, actions in the center). An empty panel keeps its column and shows
+   nothing, not even its edge line. */
+.frame-left { grid-area: left; }
+.frame-right { grid-area: right; }
+.frame-side { min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-gutter: stable;
+  display: flex; flex-direction: column; gap: var(--space-breath); }
+.frame-left { border-right: var(--size-outline) solid var(--color-line); padding-right: var(--space-breath); }
+.frame-right { border-left: var(--size-outline) solid var(--color-line); padding-left: var(--space-breath); }
+.frame-side:empty { border-color: transparent; }
+/* In a narrow panel each fact's name sits above its value, so values keep their own full line. */
+.frame-side .facts { grid-template-columns: minmax(0, 1fr); margin-left: 0; }
+.frame-side .fact-value { margin-bottom: var(--space-sm); }

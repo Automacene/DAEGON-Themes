@@ -1,0 +1,8 @@
+# The app's brand (white label, personal themes; the designer, 2026-12-10). The system fills the template's brand
+# slots from this file; a theme places those slots or leaves them out, and never holds brand words itself.
+#   product  the product's name (also the window title and head.title)
+#   maker    who made it, as a quiet line (a watermark); empty: not shown
+#   logo     a logo image, a path inside the repo; empty: not shown
+product: DAEGON CONTROL
+maker: ""
+logo: ""

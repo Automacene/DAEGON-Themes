@@ -1,0 +1,251 @@
+# The pieces every theme must provide, from the kinds of information DAEGON shows. needed_by: what in the plug list or
+# the blueprint needs the piece (Check counts it).
+# The pieces every DAEGON theme must provide, because of the information DAEGON shows. Check counts how many plugs
+# need each one (from the plug list) and fails a theme whose theme.json "provides" lacks a required piece. Each
+# 'needed_by' says which plugs need it: shapes (input or readout), result views (from the gateway catalog), action
+# kinds, or 'always'. Breakdown and reasons: NOTES/2026-12-10_Mandatory_Components.md.
+version: 2
+components:
+  - id: template
+    layer: template
+    for: 'the screen layout: title, status, path, view, reply, key hints (all six slots)'
+    needed_by:
+      - always
+  - id: menu.row
+    layer: organism
+    for: 'one line of a menu: label, right-hand words, selected or not'
+    needed_by:
+      - always
+  - id: path
+    layer: organism
+    for: 'where you are: the chain you came down; every level above can be chosen to go back up it'
+    needed_by:
+      - always
+  - id: keys
+    layer: organism
+    for: the controls, so a person knows how to move
+    needed_by:
+      - always
+  - id: reply
+    layer: organism
+    for: what the last choice did, in words
+    needed_by:
+      - always
+  - id: says
+    layer: molecule
+    for: one line saying what a screen or command does
+    needed_by:
+      - always
+  - id: button
+    layer: molecule
+    for: 'the action of a screen: default, pointed at or selected, pressed'
+    needed_by:
+      - action:any
+  - id: button.danger
+    layer: molecule
+    for: 'an action that changes or removes things: marked apart, never by colour alone'
+    needed_by:
+      - action:danger
+  - id: confirm
+    layer: organism
+    for: a person confirms a dangerous action before it is sent, seeing what will run
+    needed_by:
+      - action:danger
+  - id: working
+    layer: organism
+    for: 'an action is running: visible at once, until it ends (every action gets a reaction)'
+    needed_by:
+      - action:any
+  - id: locked
+    layer: molecule
+    for: something that cannot be used now, and why
+    needed_by:
+      - always
+  - id: input.text
+    layer: molecule
+    for: 'words: one line'
+    needed_by:
+      - input:text
+  - id: input.number
+    layer: molecule
+    for: a number, with its limits
+    needed_by:
+      - input:number
+  - id: input.yes_no
+    layer: molecule
+    for: on or off
+    needed_by:
+      - input:yes/no
+  - id: input.choice
+    layer: organism
+    for: one of a fixed set (the catalog lists the choices)
+    needed_by:
+      - input:choice
+  - id: input.list
+    layer: organism
+    for: 'several values of one kind (names, volumes, skip ids): add, remove'
+    needed_by:
+      - input:list
+  - id: input.item
+    layer: organism
+    for: 'a record of named values (settings, a bike): key and value pairs'
+    needed_by:
+      - input:item
+  - id: input.address
+    layer: molecule
+    for: a path, a folder, a link
+    needed_by:
+      - input:address
+  - id: input.state
+    layer: molecule
+    for: one of the known states as an input
+    needed_by:
+      - input:state
+  - id: input.required
+    layer: molecule
+    for: marks a field that must be filled, and says which is missing when it is not
+    needed_by:
+      - input:required
+  - id: input.default
+    layer: molecule
+    for: shows the value used when a field is left empty
+    needed_by:
+      - input:default
+  - id: input.pick
+    layer: molecule
+    for: 'a field that names another list''s item (a machine, a service): picked from that list, not typed'
+    needed_by:
+      - blueprint:pick
+  - id: form
+    layer: organism
+    for: 'what an action still needs, behind its button: the required fields, then the button that runs it'
+    needed_by:
+      - blueprint:form
+  - id: form.more
+    layer: molecule
+    for: an action's optional fields, folded away until asked for ('more options (6)')
+    needed_by:
+      - blueprint:more
+  - id: value.text
+    layer: molecule
+    for: words shown back; long text wraps, never cut
+    needed_by:
+      - readout:text
+  - id: value.number
+    layer: molecule
+    for: a figure
+    needed_by:
+      - readout:number
+  - id: value.yes_no
+    layer: molecule
+    for: true or false, as a mark and a word
+    needed_by:
+      - readout:yes/no
+  - id: value.state
+    layer: molecule
+    for: 'fine, working, waiting, trouble: a mark and a word, never colour alone'
+    needed_by:
+      - readout:state
+      - always
+  - id: value.address
+    layer: molecule
+    for: a path or link, shown as one
+    needed_by:
+      - readout:address
+  - id: value.list
+    layer: organism
+    for: many items of one kind, one per line
+    needed_by:
+      - readout:list
+  - id: value.item
+    layer: organism
+    for: 'one record: label and value pairs'
+    needed_by:
+      - readout:item
+      - view:record
+      - view:machine
+      - view:image
+      - view:workflow
+      - view:operation
+      - view:package
+      - view:network
+  - id: value.empty
+    layer: molecule
+    for: nothing to show yet, or not run yet
+    needed_by:
+      - always
+  - id: view.done
+    layer: organism
+    for: 'an action finished: what happened, in one line'
+    needed_by:
+      - view:done
+      - view:resume
+      - view:stack
+      - view:network-admitted
+  - id: view.table
+    layer: organism
+    for: rows with columns, one row per thing, each with its state
+    needed_by:
+      - blueprint:list
+      - view:table
+      - view:ps
+      - view:machines
+      - view:networks
+      - view:images
+      - view:packages
+      - view:functions
+      - view:skills
+      - view:registry
+      - view:registry-services
+      - view:registry-entries
+      - view:secrets
+      - view:store
+      - view:topics
+      - view:operations
+      - view:requests
+      - view:audit
+      - view:errors
+      - view:workflows
+  - id: view.logs
+    layer: organism
+    for: a stream of log lines in a fixed box that scrolls, and can be followed live
+    needed_by:
+      - view:logs
+  - id: view.check
+    layer: organism
+    for: 'a check''s result: each item passed or failed, with marks and words'
+    needed_by:
+      - view:validate
+      - view:test
+  - id: view.settings
+    layer: organism
+    for: settings as names and values, changed in place
+    needed_by:
+      - view:settings
+  - id: view.status
+    layer: organism
+    for: a service's or the system's state at a glance
+    needed_by:
+      - view:status
+  - id: view.secret
+    layer: organism
+    for: a key or secret shown once, to copy, then hidden
+    needed_by:
+      - view:network-key
+      - view:network-created
+  - id: scrollbar
+    layer: molecule
+    for: 'a scrollbar, vertical and horizontal: any list, log or table longer or wider than its space scrolls with it'
+    needed_by:
+      - blueprint:list
+      - view:logs
+  - id: error
+    layer: organism
+    for: 'a failure: what went wrong, where, and what to do; whole text, never cut'
+    needed_by:
+      - always
+  - id: not_connected
+    layer: organism
+    for: 'the gateway cannot be reached: say so, and what still works'
+    needed_by:
+      - always

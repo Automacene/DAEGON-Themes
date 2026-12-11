@@ -1,0 +1,11 @@
+/* daegon_terminal colors. Every value lives in exactly one token file; components read only these variables. */
+:root {
+  --color-ground: #0b0b0c;
+  --color-text: #e9e9e6;
+  --color-text-strong: #ffffff;
+  --color-text-muted: #8a8a86;
+  --color-text-dim: #4f4f4c;
+  --color-line: #2a2a29;
+  --color-fill: #e9e9e6;
+  --color-on-fill: #0b0b0c;
+}

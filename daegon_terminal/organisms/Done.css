@@ -1,0 +1,2 @@
+/* Done (organism, view.done): an action finished: what happened, in one line with its mark. Only token variables (atoms/*.css). The one place this piece's look is written. Approved by the designer 2026-12-10 (mockup/pieces). */
+.done { color: var(--color-text); margin-left: var(--size-caret); }

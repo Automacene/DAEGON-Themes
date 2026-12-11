@@ -1,0 +1,17 @@
+<!-- daegon_terminal layout "terminal": three fixed columns. The center column (title, where you are, the view, the
+     reply, the key hints) stays in the middle of the screen at one width; the side panels sit in their own columns on
+     the left and right and never move it. Markup only (the builder removes any script). Each data-slot is an opening
+     the builder fills; slots.yaml says what each slot accepts. Brand slots (brand.maker, brand.logo) are made ready by
+     the system but not placed in this theme. -->
+<div class="frame-screen t-body">
+  <header class="head frame-center-head">
+    <span class="t-title" data-slot="head.title"></span>
+    <span class="t-small t-muted" data-slot="head.status"></span>
+  </header>
+  <nav class="path frame-center-path" data-slot="path" aria-label="Where you are"></nav>
+  <aside class="frame-side frame-left" data-slot="side" aria-label="Beside the work"></aside>
+  <main class="frame-center-view" data-slot="view"></main>
+  <aside class="frame-side frame-right" data-slot="detail" aria-label="The item in focus"></aside>
+  <div class="reply frame-center-reply" data-slot="reply" aria-live="polite"></div>
+  <footer class="keys frame-center-keys" data-slot="keys"></footer>
+</div>

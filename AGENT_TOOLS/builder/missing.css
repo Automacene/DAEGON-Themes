@@ -1,0 +1,16 @@
+/* The builder's own marker for a piece the theme has not made yet (The designer, 2026-12-10: "something that visually shows
+   the user that they have things to create"). Builder chrome, never part of a theme: it must look the same over any
+   theme, so its values are fixed here. Marked by a dashed outline and the piece's name in words, never by colour alone. */
+.is-missing { outline: 1px dashed #ff5f56; outline-offset: 3px; position: relative; }
+.is-missing::after {
+  content: "to build: " attr(data-missing);
+  position: absolute; right: 0; top: -1.4em; font: 11px/1.2 monospace; color: #ff5f56; background: #000;
+  padding: 0 4px; pointer-events: none; white-space: nowrap;
+}
+#to-build {
+  position: fixed; right: 12px; bottom: 12px; max-width: 280px; font: 12px/1.5 monospace; color: #ddd;
+  background: #111; border: 1px dashed #ff5f56; padding: 8px 10px; z-index: 10;
+}
+#to-build[hidden] { display: none; }
+#to-build b { color: #ff5f56; font-weight: normal; }
+#to-build ul { margin: 4px 0 0; padding: 0; list-style: none; }

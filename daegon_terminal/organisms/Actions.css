@@ -1,0 +1,2 @@
+/* Actions (organism): a row of buttons. Only token variables (atoms/*.css). The one place this piece's look is written. */
+.actions { display: flex; gap: var(--space-md); flex-wrap: wrap; margin-left: var(--size-caret); }

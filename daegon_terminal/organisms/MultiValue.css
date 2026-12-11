@@ -1,0 +1,8 @@
+/* MultiValue (organism, input.list and input.item): one value (or key = value) per line under the label, each removable, with an add line. Only token variables (atoms/*.css). The one place this piece's look is written. Approved by the designer 2026-12-10 (mockup/pieces). */
+.multi { display: flex; flex-direction: column; gap: var(--space-xs); margin-left: calc(var(--size-caret) * 2); }
+.multi-line { display: grid; grid-template-columns: var(--size-caret) 1fr auto; color: var(--color-text); }
+.multi-key { color: var(--color-text-muted); }
+.multi-add { color: var(--color-text-dim); }
+.multi-line.is-selected, .multi-add.is-selected { color: var(--color-text-strong); }
+.multi-line.is-selected .caret, .multi-add.is-selected .caret { visibility: visible; }
+.multi-remove { color: var(--color-text-dim); font-size: var(--type-size-small); }

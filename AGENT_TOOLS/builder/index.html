@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DAEGON Control - builder</title>
+<link rel="stylesheet" href="missing.css">
+<!-- "yaml" is the npm package's browser build (npm install brings it back); a Tauri build maps it the same way -->
+<script type="importmap">{ "imports": { "yaml": "../../node_modules/yaml/browser/index.js" } }</script>
+</head>
+<body>
+<!-- The builder. It draws the app the blueprint describes, in the theme you pick:
+       ?theme=<folder>   the theme (default daegon_terminal)
+     Steps: load the theme (load_theme.js), read the blueprint and the plug list and turn them into screens
+     (from_blueprint.js), fill the template's slots (draw.js), run the theme's controls (navigate.js).
+     Nothing is called: a chosen action only says what it would run. -->
+<div id="app"></div>
+<!-- builder chrome: the pieces this theme still has to make, from what the builder has drawn so far -->
+<aside id="to-build" hidden></aside>
+<script type="module">
+  import { getYaml, loadTheme } from "./load_theme.js";
+  import { screensFromBlueprint } from "./from_blueprint.js";
+  import { startNavigator } from "./navigate.js";
+  import { makeLive } from "./live.js";
+  const q = new URLSearchParams(location.search);
+  const themeName = (q.get("theme") || "daegon_terminal").replace(/[^a-z0-9_]/g, "");
+  try {
+    const { theme, slots, content } = await loadTheme(`../../${themeName}`);   // themes sit at the repo's top, two levels up
+    const app = document.getElementById("app");
+    app.append(content);
+    const found = {};
+    slots.slots.forEach((s) => { found[s.id] = app.querySelector(`[data-slot="${s.id}"]`); });
+    const optional = new Set(slots.slots.filter((s) => s.optional).map((s) => s.id));   // brand slots: a theme may leave them out
+    const missing = Object.keys(found).filter((k) => !found[k] && !optional.has(k));
+    if (missing.length) throw new Error("BL_E3 template is missing slots: " + missing.join(", "));
+    const blueprint = await getYaml("../blueprint/output/daegon_control.blueprint.yaml");
+    const plugList = await getYaml("../" + blueprint.plug_list);
+    const data = screensFromBlueprint(blueprint, plugList);
+    if (data.missing.length) console.error("BL_E4 plugs in the blueprint but not in the plug list:", data.missing);
+    // Live data comes from this page's own address: the preview server connects by itself (AGENT_TOOLS/connect/auto.mjs:
+    // the real DAEGON gateway, else the mock, else none). ?gateway=<address> points it elsewhere (agents and tests only).
+    const live = makeLive(q.get("gateway") || location.origin);
+    const hello = live && await live.hello();
+    const on = hello && (hello.connected ?? true);
+    data.status = on ? (hello.label || (hello.mock ? "mock gateway" : "gateway")) : "not connected: sample rows, nothing runs";
+    document.title = `${data.title} - ${theme.title}`;
+    // The pieces this theme still has to make: Check's list (check/output/to_build.yaml) when it exists, plus any
+    // piece a drawn screen marks missing. A line starting ">" is needed on the screen shown now.
+    const fromCheck = await getYaml("../check/output/to_build.yaml").catch(() => null);
+    const toBuild = new Map((fromCheck && fromCheck.theme === themeName ? fromCheck.pieces : []).map((p) => [p.id, p.needed]));
+    const box = document.getElementById("to-build");
+    const showMissing = (onScreen) => {
+      Object.keys(onScreen).forEach((p) => { if (!toBuild.has(p)) toBuild.set(p, onScreen[p]); });
+      box.hidden = !toBuild.size;
+      const head = document.createElement("div");
+      const b = document.createElement("b");
+      b.textContent = `to build: ${toBuild.size}`;
+      head.append(b, ` pieces ${themeName} lacks (check/output/to_build.yaml)`);
+      const ul = document.createElement("ul");
+      [...toBuild.keys()].sort((x, y) => (onScreen[y] ? 1 : 0) - (onScreen[x] ? 1 : 0) || x.localeCompare(y)).slice(0, 14).forEach((p) => {
+        const li = document.createElement("li");
+        li.textContent = `${onScreen[p] ? ">" : " "} ${p}`;
+        ul.append(li);
+      });
+      box.replaceChildren(head, ul);
+    };
+    window.builder = startNavigator(found, data, theme, showMissing, on ? live : null);
+  } catch (e) {
+    document.body.textContent = String(e.message || e);
+    console.error(e);
+  }
+</script>
+</body>
+</html>

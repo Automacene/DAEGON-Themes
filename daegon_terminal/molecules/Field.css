@@ -1,0 +1,7 @@
+/* Field (molecule): an input written on a prompt line, after its label. Only token variables (atoms/*.css). The one place this piece's look is written. */
+.field { display: grid; grid-template-columns: var(--size-caret) max-content 1fr; gap: 0 var(--space-md); align-items: baseline; color: var(--color-text-muted); }
+.field-input { background: transparent; border: 0; border-bottom: var(--size-outline) solid var(--color-line); color: var(--color-text-strong); font: inherit; caret-color: var(--color-text-strong); outline: none; padding: 0; transition: border-color var(--duration-fast) var(--ease-standard); }
+.field-input::placeholder { color: var(--color-text-dim); }
+.field.is-selected { color: var(--color-text-strong); }
+.field.is-selected .caret { visibility: visible; }
+.field.is-selected .field-input { border-bottom-color: var(--color-text-muted); }

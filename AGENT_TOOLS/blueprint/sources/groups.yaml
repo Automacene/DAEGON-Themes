@@ -1,0 +1,44 @@
+# Only ORDER, never structure: which top-level screens come first, and how our workflows are grouped. The screens
+# themselves come from the backend's tree of things (blueprint/things.py, screens.py).
+# Top-level screens in order (the backend's own top-level words); each inner list is one block, with a gap between
+# blocks. A word the backend has but this list misses goes at the end.
+layout:
+  - [stack, machines]
+  - [services, workflows, functions]
+  - [images, registry, packages, raw, deployments]
+  - [networks, secrets, settings]
+  - [calls, errors, audit, operations, topics, versions]
+workflows_section: workflows
+workflow_order:
+  - notes
+  - tasks
+  - time
+  - health
+  - devices
+  - claude
+  - issues
+  - moto
+  - research
+  - ui
+  - other
+# Which group a workflow goes in, by the first service or transform it calls (* matches by start; first match wins).
+workflow_by_call:
+  - [notes_core, notes]
+  - [tasks_core, tasks]
+  - ['skill://utility/clock', time]
+  - [dev_core, health]
+  - [verify_core, health]
+  - [iter_core, health]
+  - [device_access, devices]
+  - [claude_desk, claude]
+  - [issue_core, issues]
+  - [camp_core, moto]
+  - [fuel_plan_core, moto]
+  - [geo_*, moto]
+  - [moto_store_core, moto]
+  - ['skill://moto/*', moto]
+  - [research_core, research]
+  - [ollama_textual, research]
+  - [ui_*, ui]
+workflow_fallback: other
+# workflows: Our workflow files are the known items of this list, grouped below.

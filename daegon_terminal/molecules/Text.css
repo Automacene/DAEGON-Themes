@@ -1,0 +1,7 @@
+/* Text (molecule): text styles: body, small, title, muted, dim, strong. Only token variables (atoms/*.css). The one place this piece's look is written. */
+.t-body { font-family: var(--type-font); font-size: var(--type-size-body); line-height: var(--type-line-height); color: var(--color-text); }
+.t-small { font-size: var(--type-size-small); }
+.t-title { font-size: var(--type-size-title); color: var(--color-text-strong); letter-spacing: var(--type-tracking-title); }
+.t-muted { color: var(--color-text-muted); }
+.t-dim { color: var(--color-text-dim); }
+.t-strong { color: var(--color-text-strong); }

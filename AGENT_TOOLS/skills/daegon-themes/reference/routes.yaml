@@ -1,0 +1,62 @@
+# The master control's routes as data (The designer, 2026-12-10: one master control skill directs everything; hooks fire at
+# the right moments and point to only what that moment needs). The table in ../SKILL.md says the same thing for a
+# reader; the themes_router hook (~/.claude/hooks/themes_router/) reads this file. Change both together.
+#   id      a short name, shown in the hook's line
+#   read    what to read: "skill <name>" or a file in this skill's reference/ folder
+#   words   (optional) words in a message that call this route (regular expressions, case ignored)
+#   paths   (optional) files that call it when edited (regular expressions on the path inside the repo)
+#   then    (optional) what to run when done
+repo: <drive>/DAEGON-Themes
+master: ~/.claude/skills/daegon-themes/SKILL.md
+routes:
+  - id: theme_piece
+    read: [skill atomic-ui, theme-format.md]
+    words: ['atoms?', 'tokens?', 'molecules?', 'organisms?', 'templates?', 'colou?rs?', 'spacing', 'fonts?', 'layout', 'panels?', 'columns?', 'scrollbars?', 'buttons?', 'restyle', 'margins?', 'breathing room']
+    paths: ['^daegon_[a-z0-9_]+/(atoms|molecules|organisms|templates|types)/', '^daegon_[a-z0-9_]+/theme\.yaml$']
+    then: 'node AGENT_TOOLS/builder/build_components.mjs <theme> after a .ts change; npm run check'
+  - id: build_pieces
+    read: [skill daegon-themes-build-pieces]
+    words: ['to.?build', 'missing pieces?', 'pieces? to (make|build)', 'uncreated', 'required (pieces?|components?)']
+    paths: ['^AGENT_TOOLS/check/required_components\.yaml$']
+    then: 'npm run check'
+  - id: new_theme
+    read: [skill daegon-themes-new-theme, mockup.md]
+    words: ['new theme', 'mock.?ups?', 'look of the theme', 'theme.?s look']
+    paths: ['^daegon_[a-z0-9_]+/mockup/']
+  - id: run
+    read: [skill daegon-themes-run]
+    words: ['preview', 'localhost', 'live data', 'gateway', 'mock', 'sign.?in', 'connect(ion)?', 'show me', 'open it']
+    paths: ['^AGENT_TOOLS/connect/', '^AGENT_TOOLS/mock_gateway/', '^\.claude/launch\.json$']
+  - id: pipeline
+    read: [pipeline.md, flow.md]
+    words: ['survey', 'plug ?list', 'plugs?', 'blueprint', 'check', 'score', 'answer key']
+    paths: ['^AGENT_TOOLS/(survey|blueprint|check)/', '^AGENT_TOOLS/yaml_io\.mjs$', '^package\.json$']
+    then: 'npm run all; npm run score'
+  - id: builder
+    read: [pipeline.md, navigation.md, principles.md]
+    words: ['builder', 'navigat\w*', 'keys?', 'arrows?', 'fields?', 'double (press|click|back)', 'detail panel']
+    paths: ['^AGENT_TOOLS/builder/']
+    then: 'npm run check, then look in the one preview tab'
+  - id: principles
+    read: [principles.md]
+    words: ['white.?label\w*', 'brand\w*', 'personal themes?', 'organi[sz]ation', 'designers?', 'developers?']
+  - id: repo
+    read: [repo.md]
+    words: ['commit', 'push', 'git', 'personal info\w*', 'privacy', 'folders?', 'repo layout']
+    paths: ['^\.gitignore$', '^AGENT_TOOLS/(scrub|scrub_repo|sync_tools)\.mjs$', '^AGENT_TOOLS/README\.md$']
+    then: 'node AGENT_TOOLS/scrub_repo.mjs'
+  - id: names
+    read: [names.md]
+    words: ['what is (a|an|the)', 'means?', 'names?', 'vocabulary']
+  - id: gaps
+    read: [gaps.md, log.md]
+    words: ['gaps?', 'open decisions?', 'why did we', 'decided']
+  - id: skills
+    read: [skill skill-keeper]
+    words: ['skills?', 'hooks?', 'master control']
+    paths: ['^AGENT_TOOLS/(skills|hooks)/', '^AGENT_TOOLS/mirrors\.yaml$']
+    then: 'node AGENT_TOOLS/sync_tools.mjs'
+# Edits under these paths mean Check has to run again before the turn ends (the router's stop check).
+check_after:
+  paths: ['^daegon_[a-z0-9_]+/', '^AGENT_TOOLS/(survey|blueprint|check|builder)/']
+  ran: ['check\.mjs', 'npm run (-s )?(check|all)']

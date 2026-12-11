@@ -1,0 +1,80 @@
+# TEST ONLY, never an input. The DAEGON maintainer's original DAEGON Control UI (origin/main of DAEGON_Control, ui/app/page.tsx
+# and ui/src/components, read 2026-12-10 with git show), written down as what a screen must offer. score.py runs the
+# blueprint against it to measure how close the backend-only rules come. A miss is fixed in the rules
+# (blueprint/screens.py), never by hand-placing a screen, so the next backend gets the fix too (The designer, 2026-12-10: no
+# reference UIs for new backends).
+source: Automacene/DAEGON_Control origin/main ac1a086
+views:
+  - tab: services
+    view: services
+    list_of: services
+    row_buttons:
+      - restart
+      - stop
+    list_buttons:
+      - deploy
+    detail: true
+  - tab: services
+    view: functions
+    list_of: functions
+    list_buttons:
+      - add
+  - tab: services
+    view: workflows
+    list_of: workflows
+    row_buttons:
+      - test
+    list_buttons:
+      - add
+    detail: true
+  - tab: machines
+    view: machines
+    list_of: machines
+    detail: true
+  - tab: machines
+    view: networks
+    list_of: networks
+    list_buttons:
+      - add
+      - join
+  - tab: machines
+    view: packages
+    list_of: packages
+    detail: true
+  - tab: requests
+    view: requests
+    list_of: calls
+    detail: true
+  - tab: requests
+    view: logs
+    screen: services/logs
+  - tab: requests
+    view: errors
+    list_of: errors
+    detail: true
+  - tab: requests
+    view: trace
+    screen: calls/{item}
+  - tab: registry
+    view: registry
+    list_of: registry
+    detail: true
+  - tab: registry
+    view: topics
+    screen: topics
+  - tab: secrets
+    view: secrets
+    list_of: secrets
+    row_buttons:
+      - set
+      - remove
+  - tab: audit
+    view: audit
+    screen: audit
+rules:
+  - id: no_typed_picks
+    says: nothing that a row pick gives is typed (restart and stop on a service have no field)
+  - id: fields_behind_buttons
+    says: typing appears only in a dialog one button opens (Deploy, Launch) or as a list filter
+  - id: commands_tab_actions_only
+    says: the commands tab lists actions only, never reads
