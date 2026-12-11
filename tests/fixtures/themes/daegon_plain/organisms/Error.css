@@ -1,4 +1,0 @@
-/* Error (organism): a failure in full: what went wrong, where, and what to do. Never cut. Only token variables (atoms/*.css). The one place this piece's look is written. Approved by the designer 2026-12-10 (mockup/pieces). */
-.error { border-left: var(--size-outline) solid var(--color-text-strong); padding: var(--space-xs) 0 var(--space-xs) var(--space-md); margin-left: var(--size-caret); display: flex; flex-direction: column; gap: var(--space-xs); }
-.error-what { color: var(--color-text-strong); white-space: pre-wrap; overflow-wrap: anywhere; }
-.error-where, .error-do { color: var(--color-text-muted); font-size: var(--type-size-small); }

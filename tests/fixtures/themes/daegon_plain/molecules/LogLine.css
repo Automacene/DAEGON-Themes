@@ -1,2 +1,0 @@
-/* LogLine (organism): one log line. Only token variables (atoms/*.css). The one place this piece's look is written. */
-.line { color: var(--color-text-muted); }

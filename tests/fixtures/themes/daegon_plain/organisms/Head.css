@@ -1,2 +1,0 @@
-/* Head (organism): the top line: title on the left, status on the right, a rule under it. Only token variables (atoms/*.css). The one place this piece's look is written. */
-.head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: var(--space-sm); border-bottom: var(--size-outline) solid var(--color-line); }

@@ -25,11 +25,11 @@ const MAX_SHARE = 0.001;   // more than 0.1% of the pixels changed is a differen
 // steps are key names from the theme's controls, or a row to go to by its label
 const SCREENS = (k) => [
   { id: "start", steps: [] },
-  { id: "list", about: "a list with the first item's facts in the detail panel", steps: [{ row: "services" }, k.choose[0]] },
-  { id: "list_moved", about: "the selection two rows down, its facts in the panel", steps: [{ row: "services" }, k.choose[0], k.move_down[0], k.move_down[0]] },
-  { id: "item", about: "one item's own screen: its buttons, its facts beside them", steps: [{ row: "services" }, k.choose[0], k.choose[0]] },
-  { id: "form", about: "a button's form: its options folded under more options", steps: [{ row: "stack" }, k.choose[0], { button: "build" }, k.choose[0]] },
-  { id: "danger_armed", about: "a dangerous button after its first press", steps: [{ row: "stack" }, k.choose[0], { button: "build" }, k.choose[0], { button: "build" }, k.choose[0]] },
+  { id: "list", about: "a list with the first item's facts in the detail panel", steps: [{ row: "runtime" }, k.choose[0], { row: "services" }, k.choose[0]] },
+  { id: "list_moved", about: "the selection two rows down, its facts in the panel", steps: [{ row: "runtime" }, k.choose[0], { row: "services" }, k.choose[0], k.move_down[0], k.move_down[0]] },
+  { id: "item", about: "one item's own screen: its buttons, its facts beside them", steps: [{ row: "runtime" }, k.choose[0], { row: "services" }, k.choose[0], k.choose[0]] },
+  { id: "form", about: "a command's form in all commands: required fields, a pick, its options folded under more options", steps: [{ row: "tools" }, k.choose[0], { row: "all commands" }, k.choose[0], { row: "stack" }, k.choose[0], { button: "placement set" }, k.choose[0]] },
+  { id: "danger_armed", about: "a dangerous button after its first press", steps: [{ row: "system" }, k.choose[0], { row: "stack" }, k.choose[0], { button: "build" }, k.choose[0]] },
 ];
 
 

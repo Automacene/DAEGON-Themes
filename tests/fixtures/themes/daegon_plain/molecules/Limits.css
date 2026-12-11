@@ -1,2 +1,0 @@
-/* Limits (molecule, input.number): a number field, right-aligned and short, with its limits after it. Only token variables (atoms/*.css). The one place this piece's look is written. Approved by the designer 2026-12-10 (mockup/pieces). */
-.field-limits { color: var(--color-text-dim); font-size: var(--type-size-small); white-space: nowrap; }

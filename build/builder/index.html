@@ -10,7 +10,6 @@
 <body>
 <!-- The builder. It draws the app the blueprint describes, in the theme you pick:
        ?theme=<folder>   the theme (default daegon_terminal)
-       ?in=tests         the theme is a test theme in tests/fixtures/themes/
      Steps: load the theme (load_theme.js), read the blueprint and the plug list and turn them into screens
      (from_blueprint.js), fill the template's slots (draw.js), run the theme's controls (navigate.js).
      Nothing is called: a chosen action only says what it would run. -->
@@ -26,9 +25,7 @@
   const q = new URLSearchParams(location.search);
   const themeName = (q.get("theme") || "daegon_terminal").replace(/[^a-z0-9_]/g, "");
   try {
-    // themes sit at the repo's top, two levels up; ?in=tests draws a test theme from tests/fixtures/themes/
-    const themeRoot = q.get("in") === "tests" ? `../../tests/fixtures/themes/${themeName}` : `../../${themeName}`;
-    const { theme, slots, content } = await loadTheme(themeRoot);
+    const { theme, slots, content } = await loadTheme(`../../${themeName}`);   // themes sit at the repo's top, two levels up
     const app = document.getElementById("app");
     app.append(content);
     const found = {};

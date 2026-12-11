@@ -1,4 +1,0 @@
-/* Toggle (molecule, input.yes_no): both words with their marks; the one that is on is bright. The right arrow flips it. Only token variables (atoms/*.css). The one place this piece's look is written. Approved by the designer 2026-12-10 (mockup/pieces). */
-.toggle { display: inline-flex; gap: var(--space-md); }
-.toggle-side { color: var(--color-text-dim); }
-.toggle-side.is-on { color: var(--color-text-strong); }

@@ -17,7 +17,7 @@ html, body { height: 100%; margin: 0; background: var(--color-ground); }
 .frame-center-keys { grid-area: keys; justify-content: center; }   /* the key hints centered in the center column */
 /* Breathing room: every element the view holds (says, menu, fields, facts, buttons) is set apart by one gap. */
 .frame-center-view { grid-area: view; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-breath);
-  scrollbar-gutter: stable; padding-right: var(--space-sm); }   /* the scrollbar gets its own room: text never runs under it */
+  scrollbar-gutter: stable; padding-right: var(--space-md); }   /* the scrollbar gets its own room, well clear of the text (the designer, 2026-12-10) */
 /* The side panels (information beside the work, actions in the center). An empty panel keeps its column and shows
    nothing, not even its edge line. */
 .frame-left { grid-area: left; }
@@ -25,5 +25,5 @@ html, body { height: 100%; margin: 0; background: var(--color-ground); }
 .frame-side { min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-gutter: stable;
   display: flex; flex-direction: column; gap: var(--space-breath); }
 .frame-left { border-right: var(--size-outline) solid var(--color-line); padding-right: var(--space-breath); }
-.frame-right { border-left: var(--size-outline) solid var(--color-line); padding-left: var(--space-breath); }
+.frame-right { border-left: var(--size-outline) solid var(--color-line); padding-left: var(--space-breath); padding-right: var(--space-md); }   /* room for its scrollbar */
 .frame-side:empty { border-color: transparent; }

@@ -16,9 +16,8 @@ correctly ... find the error and start refining the tests around that error unti
 | `node tests/run.mjs --suite visual --approve` | take what is drawn now as the approved look (only after looking at it) |
 | `npm run scan -- <folder>` | scan a theme from someone else, anywhere on disk, before it is merged (security, values, inline, manifest) |
 
-Themes tested: every `daegon_<name>/` at the top, plus the test themes in `tests/fixtures/themes/`. `daegon_plain` is
-one: light, sans-serif, the detail panel on the left. Its tokens and layout are deliberately unlike daegon_terminal,
-so the build, the builder and every rule are proven to work for any theme. It is not a theme to use.
+Themes tested: every `daegon_<name>/` at the top of the repo, and only those (the designer, 2026-12-10: "it should only
+be the one"; a second test-only theme, daegon_plain, was removed). Never add a test theme without asking.
 
 Output: the console (each failure as file:line, what is wrong, the fix; each skip with its reason),
 `tests/output/report.md`, and `tests/output/results.yaml` (read by the builder's test panel, bottom left, every 3 s).
@@ -33,7 +32,7 @@ copied into the repo to fake them.
 
 | Suite | What it holds the work to |
 |---|---|
-| build | the TypeScript builds and its generated JS was current; full run: Survey, blueprint, Check (`--theme-dir` for test themes), score pass |
+| build | the TypeScript builds and its generated JS was current; full run: Survey, blueprint, Check, score pass |
 | atoms | only tokens in atoms/, one file per kind with its prefix (--color-, --type-, --space-, --size-, --duration-, --ease-), each defined once, main.css only imports, movement types hold no time |
 | values | no raw colour, size or time in molecules, organisms or the template; every token named exists; no tokens defined there |
 | levels | each component's `uses:` in theme.yaml: a molecule uses nothing (atoms only), an organism uses smaller components; its file is in its level's folder; every class has one owner; a component touches another's class only if built from it; a rule repeated in 3+ files is said once |

@@ -1,2 +1,0 @@
-/* Key (molecule): a key's name in the key hints. Only token variables (atoms/*.css). The one place this piece's look is written. */
-.key { color: var(--color-text-muted); }

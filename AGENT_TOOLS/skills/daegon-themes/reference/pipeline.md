@@ -31,6 +31,25 @@ An entry: `read` or `action` (plug id), `at` (tree path), `shows` (readouts), `f
 `blueprint/things.mjs` (the tree) and `blueprint/screens.mjs` (the four rules); `make_blueprint.mjs` adds our
 workflows and the order from `sources/groups.yaml`.
 
+## Organized like DAEGON Control's current UI (the designer, 2026-12-10)
+
+"recheck it not really against the DAEGON maintainers old ui, but the daegon controls current ui it uses. that one was organized
+way better" (its map: `DAEGON_Control/ui/src/screens/control/`, read only). Then: "dont add those section headers, my
+DAEGON maintainer didnt like those, give them actual names". So:
+- The first screen is five NAMED groups, each a menu line that lists what it holds (`sources/groups.yaml`, `sections`
+  with `name` and `words`): system (machines, networks, stack, images, packages), runtime (services, functions,
+  topics), activity (workflows, calls, log), access (secrets, audit), tools (all commands, registry, operations,
+  deployments, raw, settings, versions). Never heading rows. `labels:` gives plain words (errors is "log").
+- `blueprint/organize.mjs`, rules for any backend: a button that needs no typing runs at once (its optional settings
+  are in all commands); a button keeps its form only on its item's own screen, when the item fills part of it, when
+  it adds something new (add, deploy, join), or when every field it needs is picked from a list (choosing is not
+  typing); anything else that needs typing leaves the screen. All commands (under tools, `all_commands: true`) holds
+  every command (not plain GET reads) once, grouped by section, all fields, nothing filled.
+- Held by: Check (placed: once in the app or moved, once in all commands; picks: nothing is picked in all commands),
+  the backends suite (properties `organized` and `commands`, each with break tests), the behaviour and visual walks
+  (through runtime / services, tools / all commands / stack / placement set, system / stack / build).
+- Real app after it: 9 buttons moved, 35 fields off the screens; Check all pass, score 31 of 31.
+
 ## Error codes
 
 Survey `SV_E1` folder missing, `SV_E2` workflow unreadable, `SV_E3` not a workflow, `SV_E4` spec failed, `SV_E5` no

@@ -1,2 +1,0 @@
-/* Fields (organism): the inputs of one thing, above its actions. Only token variables (atoms/*.css). The one place this piece's look is written. */
-.fields { display: grid; gap: var(--space-sm); margin: 0; }

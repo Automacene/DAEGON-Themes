@@ -1,13 +1,25 @@
-# Only ORDER, never structure: which top-level screens come first, and how our workflows are grouped. The screens
-# themselves come from the backend's tree of things (blueprint/things.py, screens.py).
-# Top-level screens in order (the backend's own top-level words); each inner list is one block, with a gap between
-# blocks. A word the backend has but this list misses goes at the end.
-layout:
-  - [stack, machines]
-  - [services, workflows, functions]
-  - [images, registry, packages, raw, deployments]
-  - [networks, secrets, settings]
-  - [calls, errors, audit, operations, topics, versions]
+# Only GROUPING and ORDER, never structure: which named group each top-level screen goes in, in which order, and how
+# our workflows are grouped. The screens themselves come from the backend's tree of things (things.mjs, screens.mjs).
+# Organized like DAEGON Control's own map (the designer, 2026-12-10: "recheck it ... against the daegon controls
+# current ui ... that one was organized way better"), as named menu items, never heading rows ("dont add those
+# section headers ... give them actual names"): the first screen is the groups; choosing one opens its screens.
+# A word the backend has but no group lists goes in the last group (tools). A group with no word the backend has is
+# left out.
+sections:
+  - name: system
+    words: [machines, networks, stack, images, packages]
+  - name: runtime
+    words: [services, functions, topics]
+  - name: activity
+    words: [workflows, calls, errors]
+  - name: access
+    words: [secrets, audit]
+  - name: tools
+    words: [registry, operations, deployments, raw, settings, versions]
+    all_commands: true   # the one place every command can be run with all its fields (DAEGON Control's "all commands")
+# plain words for top-level screens whose backend word says less to a person (DAEGON Control calls errors its Log)
+labels:
+  errors: log
 workflows_section: workflows
 workflow_order:
   - notes

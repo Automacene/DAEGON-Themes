@@ -15,7 +15,7 @@ function walk(dir, out = []) {
   return out;
 }
 
-export function loadTheme(repo, name, root = join(repo, name)) {   // root: a test theme lives in tests/fixtures/themes/
+export function loadTheme(repo, name, root = join(repo, name)) {   // root: the theme's folder (default: the repo's top)
   if (!existsSync(join(root, "theme.yaml"))) throw new Error(`TS_E1 no theme ${name}: ${root}/theme.yaml is missing`);
   const manifest = yamlIo.read(join(root, "theme.yaml"));
   const files = walk(root).map((f) => relative(root, f));

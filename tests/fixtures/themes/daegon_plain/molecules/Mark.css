@@ -1,2 +1,0 @@
-/* Mark (molecule): a mark (state, log, reply, danger), its character from theme.json marks. Only token variables (atoms/*.css). The one place this piece's look is written. */
-.mark { color: var(--color-text-dim); }

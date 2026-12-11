@@ -4,4 +4,4 @@ plug_list:
   sha1: 591687df1b019d0532e822b8aa78e248e45cccea
 blueprint:
   file: build/blueprint/output/daegon_control.blueprint.yaml
-  sha1: d8433101d3e6f5885f516e20b3f093163a13a7c1
+  sha1: 734540d97856e4a4745e8507193d003675037322

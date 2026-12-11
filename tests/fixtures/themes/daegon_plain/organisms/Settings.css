@@ -1,5 +1,0 @@
-/* Settings (organism, view.settings): names and values; the selected value is underlined, ready to change in place. Only token variables (atoms/*.css). The one place this piece's look is written. Approved by the designer 2026-12-10 (mockup/pieces). */
-.settings-row { display: grid; grid-template-columns: var(--size-caret) max-content 1fr; gap: var(--space-md); color: var(--color-text-muted); }
-.settings-value { color: var(--color-text); justify-self: start; }
-.settings-row.is-selected { color: var(--color-text-strong); }
-.settings-row.is-selected .settings-value { border-bottom: var(--size-outline) solid var(--color-text-muted); }

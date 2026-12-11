@@ -7,9 +7,8 @@ screens:
   orders:
     kind: view
     reads: [orders.get.run]
-    actions: [orders.cancel.run, orders.place.run]
+    actions: [orders.place.run]   # cancel needs the order typed (nothing lists orders): in all commands (organize.mjs, 2026-12-10)
     filters:
       orders.get.run: [orders.get.input.full, orders.get.input.order]
     buttons:
-      orders.cancel.run: { label: cancel, form: [orders.cancel.input.order], more: [orders.cancel.input.reason], typed: [order], picks: {} }   # fixed 2026-12-10: no pick from a list nothing can read
       orders.place.run: { label: add, form: [orders.place.input.customer] }

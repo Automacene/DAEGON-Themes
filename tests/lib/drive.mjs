@@ -1,18 +1,19 @@
 // Driving the builder page the way a person does, for the visual and behaviour suites: wait until it has drawn,
 // move the selection with the theme's own keys to a row, button or field by its label, and read what is shown.
-import { join } from "node:path";
 
-export const pageFor = (t) => `/build/builder/?theme=${t.name}${t.root.includes(join("tests", "fixtures")) ? "&in=tests" : ""}`;
+export const pageFor = (t) => `/build/builder/?theme=${t.name}`;
 
 // waits until the page has drawn and read everything (no "reading…" left anywhere)
 export async function settled(page) {
   try {
+    // only the app's own regions: the builder's test panel may quote "reading…" from an earlier failure
     await page.waitForFunction(() => document.querySelector('[data-slot="view"]')?.children.length > 0
-      && !document.body.innerText.includes("reading…"), null, { timeout: 20000, polling: 100 });
+      && ![...document.querySelectorAll("[data-slot]")].some((e) => e.innerText.includes("reading…")), null, { timeout: 20000, polling: 100 });
   } catch (e) {
     // say what never finished, so a stall names its own cause
     const stuck = await page.evaluate(() => [...document.querySelectorAll("[data-slot]")].filter((x) => x.innerText.includes("reading…"))
-      .map((x) => `${x.dataset.slot}: "${x.innerText.trim().slice(0, 80)}"`).join("; ") || "the view never drew").catch(() => "the page is gone");
+      .map((x) => `${x.dataset.slot}: "${x.innerText.trim().slice(0, 80)}"`).join("; ")
+      || (document.querySelector('[data-slot="view"]') ? "the view is empty" : `there is no view; the page shows: "${document.getElementById("app")?.innerText.trim().slice(0, 160) || document.body.innerText.trim().slice(0, 160)}"`)).catch(() => "the page is gone");
     throw new Error(`the page did not settle in 20 s; still waiting: ${stuck}`);
   }
   await page.waitForLoadState("networkidle");

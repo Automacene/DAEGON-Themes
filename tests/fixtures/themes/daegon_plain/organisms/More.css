@@ -1,3 +1,0 @@
-/* More (molecule, form.more): the folded optional fields, a dim line with how many; it opens them one level down. Only token variables (atoms/*.css). The one place this piece's look is written. Approved by the designer 2026-12-10 (mockup/pieces). */
-.more { display: block; width: 100%; text-align: left; background: transparent; border: 0; padding: 0; font: inherit; color: var(--color-text-dim); cursor: pointer; transition: color var(--duration-fast) var(--ease-standard); }
-.more.is-selected, .more:hover { color: var(--color-text-strong); }

@@ -1,5 +1,5 @@
 // Check: is everything in the app actually in the blueprint, connected properly, and drawable by the theme?
-//   node build/check/check.mjs [--theme daegon_terminal] [--theme-dir <folder>]
+//   node build/check/check.mjs [--theme daegon_terminal]
 // The plug list (Survey) is the checklist (The designer, 2026-12-10). Reads only:
 //   build/survey/output/daegon_plugs.yaml     the checklist: every action, input and readout in the app
 //   build/blueprint/output/...blueprint.yaml  the app as built (blueprint_version 3): screens and their entries
@@ -22,6 +22,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isCommand } from "../blueprint/organize.mjs";
 import * as yamlIo from "../../tools/yaml_io.mjs";
 import * as rb from "./read_blueprint.mjs";
 
@@ -46,8 +47,7 @@ function main() {
   const theme_name = argv.includes("--theme") ? argv[argv.indexOf("--theme") + 1] : "daegon_terminal";
   const plugs = new Map(yamlIo.read(PLUGS).plugs.map((p) => [p.id, p]));
   const bp = yamlIo.read(BLUEPRINT);
-  // --theme-dir <folder>: a theme that is not at the repo's top (the test themes in tests/fixtures/themes/)
-  const themeDir = argv.includes("--theme-dir") ? argv[argv.indexOf("--theme-dir") + 1] : join(REPO, theme_name);
+  const themeDir = join(REPO, theme_name);
   const theme = yamlIo.read(join(themeDir, "theme.yaml"));
   const template = theme.templates[theme.default_template];
   const slots = yamlIo.read(join(themeDir, template.slots)).slots;
@@ -62,6 +62,8 @@ function main() {
     if (where.get(key).length < 5) where.get(key).push(names.join(" / "));
   };
 
+  const cmdPlaced = new Map();   // command -> times in all commands
+  const hasCommands = JSON.stringify(bp.tree).includes('"all_commands":true');
   rb.walk(bp.tree, [], (node, path, own) => {
     const names = [...path.map((n) => n.label), node.label];
     if (homes.has(node)) tree.push(`two homes: ${node.label}`);
@@ -70,17 +72,20 @@ function main() {
     if (node.inputs && node.inputs.length) typed.push(`${names.join(" / ")}: fields on the screen itself, not behind a button`);
     add(kinds, node.screen || "menu");
     if (node.screen === "list") note("blueprint:list", names);
-    const onTheWay = new Set([...path, node].flatMap((n) => n.fills_from_pick || []));
+    // all commands (the blueprint's one place to run anything by hand): nothing is picked there, every name is typed
+    const inCommands = [...path, node].some((n) => n.all_commands);
+    const onTheWay = inCommands ? new Set() : new Set([...path, node].flatMap((n) => n.fills_from_pick || []));
     for (const [kind, e] of own) {
       const plugId = e.action ?? e.read;
       if (!plugs.has(plugId)) { unknown.add(plugId); continue; }
-      if (e.at) add(atPlaced, `${plugId}\u0000${e.at}`); else add(runPlaced, plugId);
+      if (inCommands) add(cmdPlaced, plugId);
+      else if (e.at) add(atPlaced, `${plugId}\u0000${e.at}`); else add(runPlaced, plugId);
       if (kind === "read" && ((e.form || []).length || (e.more || []).length)) typed.push(`${names.join(" / ")}: the read ${plugId} has a form`);
       if ((e.form || []).length || (e.more || []).length) note("blueprint:form", names);
       if ((e.more || []).length) note("blueprint:more", names);
       if (e.picks && Object.keys(e.picks).length) note("blueprint:pick", names, Object.keys(e.picks).length);
       const typedHere = new Set(e.typed || []);   // typed: nothing lists them
-      const fillNames = new Set([...onTheWay, ...params(e.at || "")].filter((p) => !typedHere.has(p)));
+      const fillNames = new Set([...onTheWay, ...(inCommands ? [] : params(e.at || ""))].filter((p) => !typedHere.has(p)));
       for (const [group, ids] of Object.entries(rb.inputsOf(e))) {
         for (const i of ids) {
           ioPlaced.add(i);
@@ -104,8 +109,12 @@ function main() {
     if (p.plug === "action") {
       for (const at of p.at || []) {
         const n = atPlaced.get(`${p.id}\u0000${at.path}`) || 0;
-        if (n !== 1) placedProblems.push(`${p.id} at ${at.path}: placed ${n} times`);
+        // a command that changes something may leave its screen for all commands (organize.mjs); a read never does
+        const mayLeave = cmdPlaced.has(p.id);
+        if (n > 1 || (n === 0 && !mayLeave)) placedProblems.push(`${p.id} at ${at.path}: placed ${n} times`);
       }
+      if ((p.at || []).length && isCommand(p) && hasCommands && (cmdPlaced.get(p.id) || 0) !== 1)
+        placedProblems.push(`${p.id}: in all commands ${cmdPlaced.get(p.id) || 0} times (once)`);
       if (!(p.at || []).length && (runPlaced.get(p.id) || 0) !== 1) placedProblems.push(`${p.id}: placed ${runPlaced.get(p.id) || 0} times`);
     } else if (!ioPlaced.has(p.id)) placedProblems.push(`missing: ${p.id}`);
   }

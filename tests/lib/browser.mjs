@@ -63,6 +63,8 @@ export async function open(name = "chromium", repo = REPO) {
     const errors = [];
     pg.on("pageerror", (e) => errors.push(e.message));
     pg.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    pg.on("requestfailed", (r) => errors.push(`request failed: ${r.url().replace(server.url, "")} (${r.failure()?.errorText || "?"})`));
+    pg.on("response", (r) => { if (r.status() >= 400) errors.push(`answered ${r.status()}: ${r.url().replace(server.url, "")}`); });
     await pg.goto(server.url + path, { waitUntil: "networkidle" });
     return { page: pg, errors, close: () => context.close() };
   };

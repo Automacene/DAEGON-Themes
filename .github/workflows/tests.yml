@@ -74,7 +74,7 @@ jobs:
       - name: scan every theme folder
         run: |
           status=0
-          for d in work/daegon_*/ work/tests/fixtures/themes/daegon_*/; do
+          for d in work/daegon_*/; do
             [ -d "$d" ] || continue
             echo "::group::scan $d"
             node scanner/tests/scan_theme.mjs "$d" || status=1

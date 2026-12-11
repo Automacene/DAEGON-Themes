@@ -328,3 +328,19 @@ Every decision, finding and lesson, dated, moved out of SKILL.md to keep it shor
 - 2026-12-10: first GitHub run: security passed; tests failed only on checks that need this machine (private word
   list, skill originals, browser plants without DAEGON). Those now skip with the reason; actions moved to v7 (the
   Node 20 deprecation warnings).
+- 2026-12-10: the designer: "why is their still a lot of input fields ... organize the menu options better ... recheck
+  it ... against the daegon controls current ui". Mapped Control's current UI (14 parts in 4 columns, actions bound to
+  the selection, forms only behind "...", raw commands in one "all commands" window). Built organize.mjs and named
+  menu groups (system, runtime, activity, access, tools); "dont add those section headers ... give them actual names"
+  removed the heading rows (the MenuHeading molecule was taken out again). Scrollbars: 16px clear of the text
+  (view padding --space-md, right panel padding-right --space-md). Details in reference/pipeline.md.
+  - Found by the browser walk: stack / raw held only two buttons that needed typing, so it became an empty screen.
+    organize.mjs now drops a fixed screen left empty (2 in the real app); the backends suite's organized rule holds
+    it (with a break that plants an empty screen).
+  - Found by the browser walk: going back into a list re-read it with nothing on screen (now "reading…" at once, as
+    going down); the browser tests' wait read the whole page and hung on "reading…" quoted in the builder's test panel
+    (now only the app's own regions, data-slot). Behaviour 17/17 three runs in a row.
+- 2026-12-10: the designer: "what themes are you running dude, it should only be the one". The test-only theme
+  tests/fixtures/themes/daegon_plain was deleted (git rm, so it stays in history) with its screenshots, the builder's
+  ?in=tests, Check's --theme-dir and the runner's fixture-theme list. Only daegon_terminal is tested. Never add a test
+  theme without asking.

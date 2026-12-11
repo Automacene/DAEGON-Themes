@@ -217,7 +217,10 @@ export function startNavigator(slots, data, theme, onMissing = () => {}, live = 
     const found = items().findIndex((x) => x === left || x.opens === left);
     sel = cursor[i] !== undefined ? cursor[i] : Math.max(0, found);
     cursor.length = i;
-    if (live && here().listAt) await fill(here());   // a list read again, so a stop or remove shows on the way back
+    if (live && here().listAt) {   // a list read again, so a stop or remove shows on the way back
+      replyText = "reading…"; draw(); replyText = "";   // a reaction at once, as on the way down
+      await fill(here());
+    }
     draw();
   }
 

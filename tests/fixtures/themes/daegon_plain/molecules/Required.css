@@ -1,2 +1,0 @@
-/* Required (molecule, input.required): a star after the label; a field left empty shows a dashed line, and the reply line names it. Only token variables (atoms/*.css). The one place this piece's look is written. Approved by the designer 2026-12-10 (mockup/pieces). */
-.req { color: var(--color-text-strong); }

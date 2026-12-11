@@ -38,7 +38,7 @@ made-up data, else to none. The status line says which.
 | `build/components/` | checks and builds a theme's TypeScript components |
 | `build/builder/` | draws the app from the blueprint in any theme, marks missing components, shows the last test run; `serve.mjs` is the preview server |
 | `tools/` | the automatic DAEGON connection, the mock gateway, the personal-word scrubber, the YAML reader |
-| `tests/` | the test suite (below); `tests/fixtures/` holds the test theme, the made-up backends, the recorded gateway answers and the approved screenshots |
+| `tests/` | the test suite (below); `tests/fixtures/` holds the made-up backends, the recorded gateway answers and the approved screenshots |
 | `daegon_<name>/` | one theme each, self-contained: `atoms/` (the tokens), `molecules/`, `organisms/`, `templates/`, `theme.yaml` |
 | `AGENT_TOOLS/` | the skills and hooks for AI coding agents that help with this work |
 | `.github/` | the checks GitHub runs on every pull request and push |
@@ -82,8 +82,7 @@ plain words, and how to fix it; `tests/output/report.md` has the full list.
 
 `npm run test:quick` runs the fast suites in under a second; `npm run watch` reruns them on every save, and the
 builder page shows any failure in its corner. `npm run scan -- <folder>` checks a theme from someone else before it
-is merged. Themes tested include `tests/fixtures/themes/daegon_plain`, a test theme deliberately unlike
-daegon_terminal (light, sans-serif, detail panel on the left), so every rule is proven on more than one design.
+is merged.
 
 Browser checks use Playwright (`npm install` brings it; `npx playwright install chromium webkit`; on Linux WebKit also
 needs `sudo npx playwright install-deps webkit`). Without DAEGON on the machine, the suites that need it skip and say

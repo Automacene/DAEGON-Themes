@@ -1,2 +1,0 @@
-/* Reply (organism): one line saying what the last choice did. Only token variables (atoms/*.css). The one place this piece's look is written. */
-.reply { margin-top: var(--space-xl); min-height: calc(var(--type-line-height) * var(--type-size-small)); font-size: var(--type-size-small); color: var(--color-text-muted); }

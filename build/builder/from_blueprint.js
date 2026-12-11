@@ -81,7 +81,8 @@ export function screensFromBlueprint(blueprint, plugList) {
       if (items.length) { out.meta = `${items.reduce((t, g) => t + (g.children || [g]).length, 0)} known`; out.knownItems = true; }
     }
     (node.children || []).forEach((c) => out.children.push(convert(c)));
-    if (node.screen === "menu" && !out.meta) out.meta = `${out.children.filter((c) => !c.gap).length}`;
+    // a group of the first screen names what it holds; any other menu says how many lines it has
+    if (node.screen === "menu" && !out.meta) out.meta = node.group ? out.children.filter((c) => !c.gap).map((c) => c.label).join(", ") : `${out.children.filter((c) => !c.gap).length}`;
     if (!out.children.length) delete out.children;
     return out;
   }

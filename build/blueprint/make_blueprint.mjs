@@ -2,7 +2,8 @@
 //   node build/blueprint/make_blueprint.mjs
 // Reads only, writes one file:
 //   build/survey/output/daegon_plugs.yaml   every plug Survey found, each command with where it sits (`at`)
-//   build/blueprint/sources/groups.yaml     only the order of the top-level screens and the workflow groups
+//   build/blueprint/sources/groups.yaml     only the order and headings of the top-level screens, plain labels, and the
+//                                           workflow groups
 //   -> build/blueprint/output/daegon_control.blueprint.yaml
 // The arrangement comes from the backend alone (The designer, 2026-12-10: "I get bare backend code... we don't have reference
 // UIs to go off of"): things.mjs reads the tree of things the commands declare, screens.mjs turns it into lists,
@@ -16,6 +17,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as yamlIo from "../../tools/yaml_io.mjs";
 import * as screens from "./screens.mjs";
+import * as organize from "./organize.mjs";
 import * as things from "./things.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -75,22 +77,26 @@ function main() {
   const groups = load(GROUPS);
   const root = things.build(plugList.plugs);
   const rules = new screens.Rules(plugList, root);
-  const tops = new Map([...root.children].map(([w, n]) => [w, screens.screen(rules, n, screens.words(w))]));
+  const labelOf = organize.labelFor(groups.labels);
+  const tops = new Map([...root.children].map(([w, n]) => [w, screens.screen(rules, n, labelOf(w))]));
 
   const wf = tops.get(groups.workflows_section);
   if (wf && wf.item) wf.items = workflowItems(rules, plugList, wf.item, groups);
 
-  const layout = groups.layout.map((block) => [...block]);
-  const placed = new Set(layout.flat());
+  // organize like DAEGON Control (organize.mjs): forms only where they act on the item or add to a list
+  const tally = { moved: 0, fieldsGone: 0 };
+  for (const t of tops.values()) organize.organizeScreen(t, tally);
+
+  // the menu: each section under its heading, in the order file's order; a word no section lists goes last
+  const sections = groups.sections.map((s) => ({ ...s, words: [...s.words] }));
+  const placed = new Set(sections.flatMap((s) => s.words));
   const extra = [...tops.keys()].filter((n) => !placed.has(n)).sort(byText);
-  if (extra.length) layout.push(extra);
+  if (extra.length) sections[sections.length - 1].words.push(...extra);
   const children = [];
-  for (const block of layout) {
-    const nodes = block.filter((n) => tops.has(n)).map((n) => tops.get(n));
-    if (nodes.length) {
-      if (children.length) children.push({ gap: true });
-      children.push(...nodes);
-    }
+  for (const sec of sections) {
+    const nodes = sec.words.filter((n) => tops.has(n)).map((n) => tops.get(n));
+    if (sec.all_commands) nodes.unshift(organize.allCommands(rules, plugList, labelOf));
+    if (nodes.length) children.push({ label: sec.name, screen: "menu", group: true, path: `group/${sec.name}`, children: nodes });
   }
   const brand = { product: "DAEGON CONTROL", maker: "", logo: "", ...(yamlIo.read(join(HERE, "sources", "brand.yaml")) || {}) };
   const blueprint = {
@@ -111,7 +117,8 @@ function main() {
   };
   count(blueprint.tree);
   console.log(`blueprint v${VERSION}: ${tops.size} top-level screens; ` + [...kinds].map(([k, v]) => `${v} ${k}`).join(", ")
-    + (extra.length ? `; not in the layout (put at the end): ${extra.join(", ")}` : "") + `. Wrote ${relative(REPO, OUT)}.`);
+    + `; ${tally.moved} buttons that need typing moved to all commands, ${tally.fieldsGone} fields off the screens, ${tally.emptied || 0} screens left empty dropped`
+    + (extra.length ? `; not in the order file (put under the last heading): ${extra.join(", ")}` : "") + `. Wrote ${relative(REPO, OUT)}.`);
   return 0;
 }
 

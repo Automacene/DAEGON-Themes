@@ -42,7 +42,7 @@ export function cases(t, opts = {}) {
   const why = !canSurvey && noPlugList();   // no DAEGON and no plug list from before: nothing to build from
   if (why) { for (const id of ["blueprint", "check", "score"]) out.push({ id: `build.${id}`, about: `build.${id} (skipped: ${why})`, skip: true, check: () => null }); return out; }
   step("build.blueprint", "the blueprint", ["build/blueprint/make_blueprint.mjs"], "build/blueprint/make_blueprint.mjs", /blueprint v\d/);
-  step("build.check", `Check against ${t.name}`, ["build/check/check.mjs", "--theme", t.name, "--theme-dir", t.root], "build/check/check.mjs", /0 pieces to build/);
+  step("build.check", `Check against ${t.name}`, ["build/check/check.mjs", "--theme", t.name], "build/check/check.mjs", /0 pieces to build/);
   step("build.score", "the score against the old UI's answer key", ["build/check/score.mjs"], "build/check/score.mjs", /\(100%\)/);
   return out;
 }

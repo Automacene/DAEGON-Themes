@@ -9,10 +9,11 @@ screens:
   display:
     kind: view
     reads: [settings.display.get.run]
-    actions: [settings.display.reset.run, settings.display.set.run]
+    # organize.mjs (2026-12-10): reset needs no typing, so it runs at once and its option is in all commands; set needs
+    # a brightness typed on a fixed screen, so it is in all commands
+    actions: [settings.display.reset.run]
     buttons:
-      settings.display.reset.run: { label: reset, more: [settings.display.reset.input.keep_network] }
-      settings.display.set.run: { label: set, form: [settings.display.set.input.brightness], more: [settings.display.set.input.night] }
+      settings.display.reset.run: { label: reset }
   network:
     kind: view
     reads: [settings.network.get.run]
@@ -22,7 +23,4 @@ screens:
       settings.network.join.run: { label: join, form: [settings.network.join.input.ssid], more: [settings.network.join.input.key] }
   network / proxy:
     kind: view
-    reads: [settings.network.proxy.run]
-    actions: [settings.network.proxy_set.run]
-    buttons:
-      settings.network.proxy_set.run: { label: set, form: [settings.network.proxy_set.input.host, settings.network.proxy_set.input.port] }
+    reads: [settings.network.proxy.run]   # set needs a host and port typed on a fixed screen: in all commands (organize.mjs)

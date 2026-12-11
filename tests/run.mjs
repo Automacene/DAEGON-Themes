@@ -35,11 +35,9 @@ function args() {
   return a;
 }
 
-// every theme: the real ones at the top of the repo, and the test themes in tests/fixtures/themes/ (deliberately
-// different looks that prove the system works for any theme). Each is { name, root }.
-const FIXTURES = join(HERE, "fixtures", "themes");
+// every theme: each daegon_<name> folder at the top of the repo. Each is { name, root }.
 const listThemes = (dir) => existsSync(dir) ? readdirSync(dir).filter((n) => /^daegon_[a-z0-9_]+$/.test(n) && statSync(join(dir, n)).isDirectory()).sort().map((n) => ({ name: n, root: join(dir, n) })) : [];
-const themes = (only) => [...listThemes(REPO), ...listThemes(FIXTURES)].filter((t) => !only || t.name === only);
+const themes = (only) => listThemes(REPO).filter((t) => !only || t.name === only);
 
 async function runOnce(a) {
   const started = Date.now();

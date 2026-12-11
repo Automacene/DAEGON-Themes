@@ -50,6 +50,17 @@ const paramsIn = (at) => String(at || "").split(":")[0].split("/").filter((s) =>
 const plugMap = (plugList) => new Map(plugList.plugs.map((p) => [p.id, p]));
 const where = (labels) => labels.slice(1).join(" / ") || labels[0];
 
+// The menu's named groups (system, runtime, ...) are only a way in: the rules are judged on the screens themselves, so
+// a group is see-through here, and all commands (the one place every command is run by hand) is judged on its own.
+export const commandsNode = (bp) => (function find(n) { if (!n || typeof n !== "object") return null; if (n.all_commands) return n;
+  for (const c of n.children || []) { const f = find(c); if (f) return f; } return null; })(bp.tree);
+export function appTree(bp) {
+  const out = structuredClone(bp);
+  out.commands = commandsNode(out);   // kept beside the tree, never in it
+  out.tree.children = (out.tree.children || []).flatMap((c) => (c.group ? c.children || [] : [c])).filter((c) => !c.all_commands);
+  return out;
+}
+
 // ---- (b) the properties, each run on a blueprint object and the plug list; each returns a list of plain problems -------
 const NODE_KEYS = new Set(["label", "screen", "path", "reads", "actions", "children", "item", "items", "items_from", "detail", "items_only", "fills_from_pick", "gap"]);
 const ENTRY_KEYS = new Set(["label", "action", "read", "at", "shows", "fills", "form", "more", "picks", "typed", "filters"]);
@@ -96,8 +107,9 @@ export const PROPERTIES = [
       });
       return out;
     } },
-  { id: "placed", about: "every action is placed exactly once at each of its paths",
+  { id: "placed", about: "every action is placed exactly once at each of its paths (or has left its screen for all commands)",
     run(bp, plugList) {
+      const inCommands = new Set((bp.commands ? bp.commands.children || [] : []).flatMap((g) => (g.actions || []).map((a) => a.action)));
       const plugs = plugMap(plugList), count = new Map(), out = [];
       each(bp.tree, (n) => {
         for (const [, e] of entriesOf(n)) {
@@ -112,7 +124,7 @@ export const PROPERTIES = [
         const ats = (p.at || []).length ? p.at.map((a) => a.path) : [""];
         for (const at of ats) {
           const c = count.get(`${p.id}\u0000${at}`) || 0;
-          if (c !== 1) out.push(`${p.id}${at ? ` at ${at}` : ""} is placed ${c} times, it must be once`);
+          if (c > 1 || (c === 0 && !inCommands.has(p.id))) out.push(`${p.id}${at ? ` at ${at}` : ""} is placed ${c} times, it must be once`);
         }
         for (const [key, c] of count) {
           const [id, at] = key.split("\u0000");
@@ -162,7 +174,7 @@ export const PROPERTIES = [
     } },
   { id: "danger", about: "danger actions keep their danger flag",
     run(bp, plugList) {
-      const plugs = plugMap(plugList), placed = new Set(), out = [];
+      const plugs = plugMap(plugList), placed = new Set((bp.commands?.children || []).flatMap((g) => (g.actions || []).map((a) => a.action))), out = [];
       each(bp.tree, (n, labels) => {
         for (const e of n.actions || []) {
           const p = plugs.get(e.action);
@@ -236,11 +248,63 @@ export function gapProblems(bp, gap) {
   return e ? buttonProblems(gap.screen, gap.button, { picks: gap.picks || {}, ignore: ["fills", "form", "more", "typed"] }, e) : [`screen '${gap.screen}' has no button ${gap.button}`];
 }
 
+// the organization rules (build/blueprint/organize.mjs), as DAEGON Control does it
+const ADD_VERBS = new Set(["add", "deploy", "join"]);
+const isCommand = (p) => p.kind !== "read" || (p.at || []).some((a) => a.method !== "GET");
+PROPERTIES.push(
+  { id: "organized", about: "a screen asks for typing only where it acts on its item or adds to its list; anything else runs at once",
+    run(bp) {
+      const out = [];
+      each(bp.tree, (n, labels) => {
+        if (labels.length > 1 && !(n.reads || []).length && !(n.actions || []).length && !(n.children || []).filter((c) => !c.gap).length && !n.item && !(n.items || []).length)
+          out.push(`'${where(labels)}' is an empty screen: nothing to show or do`);
+        const onItem = n.screen === "item" || Boolean(n.picked);
+        for (const a of n.actions || []) {
+          const acts = onItem || (a.fills || []).length > 0, adds = n.screen !== "item" && ADD_VERBS.has(a.label);
+          const typing = (a.form || []).filter((id) => !(id in (a.picks || {}))).length;
+          if (typing && !(acts || adds)) out.push(`'${where(labels)}': ${a.action} asks for ${a.form.length} fields here; it belongs in all commands`);
+          if (!(a.form || []).length && (a.more || []).length && !acts) out.push(`'${where(labels)}': ${a.action} carries ${a.more.length} optional fields; a button that needs no typing runs at once`);
+        }
+      });
+      return out;
+    } },
+  { id: "commands", about: "all commands holds every command once, with all its fields and nothing filled in",
+    run(bp, plugList) {
+      const out = [], seen = new Map();
+      if (!bp.commands) return ["there is no all commands screen"];
+      for (const g of bp.commands.children || []) for (const a of g.actions || []) {
+        seen.set(a.action, (seen.get(a.action) || 0) + 1);
+        if ((a.fills || []).length) out.push(`${a.action} in all commands has ${a.fills.length} fields filled in; nothing is picked there`);
+      }
+      for (const p of plugList.plugs) if (p.plug === "action" && (p.at || []).length && isCommand(p) && seen.get(p.id) !== 1)
+        out.push(`${p.id} is in all commands ${seen.get(p.id) || 0} times, it must be once`);
+      return out;
+    } },
+);
+
 // ---- (c) fail first: break a blueprint by hand and the matching property must say so -------------------------------------
 // apply(bp, plugList) breaks the blueprint in place and returns true, or false when this backend has nothing to break.
 const findNode = (bp, pred) => { let hit = null; each(bp.tree, (n, l) => { if (!hit && pred(n, l)) hit = n; }); return hit; };
 const findEntry = (bp, pred) => { let hit = null; each(bp.tree, (n) => { for (const [k, e] of entriesOf(n)) if (!hit && pred(e, k, n)) hit = { e, n, k }; }); return hit; };
 export const BREAKS = {
+  organized: [
+    { what: "a screen left with nothing on it", apply(bp) {
+      const n = findNode(bp, (x, l) => l.length >= 2 && (x.screen === "view" || x.screen === "list")); if (!n) return false;
+      (n.children ||= []).push({ label: "empty", screen: "view", path: `${n.path || "x"}/empty` }); return true; } },
+    { what: "a button that needs typing put back on a fixed screen", apply(bp) {
+      const n = findNode(bp, (x) => x.screen === "view" || x.screen === "list"); if (!n) return false;
+      (n.actions ||= []).push({ label: "change", action: "x.change.run", at: n.path || "x", form: ["x.change.input.value"] }); return true; } },
+    { what: "optional fields left on a button that runs at once", apply(bp) {
+      const n = findNode(bp, (x) => (x.screen === "view" || x.screen === "list") && !x.picked); if (!n) return false;
+      (n.actions ||= []).push({ label: "refresh", action: "x.refresh.run", at: n.path || "x", more: ["x.refresh.input.force"] }); return true; } },
+  ],
+  commands: [
+    { what: "a command left out of all commands", apply(bp) {
+      const g = (bp.commands?.children || []).find((x) => (x.actions || []).length); if (!g) return false; g.actions.pop(); return true; } },
+    { what: "a command in all commands with a field filled in", apply(bp) {
+      const a = (bp.commands?.children || []).flatMap((x) => x.actions || [])[0]; if (!a) return false; a.fills = [`${a.action.replace(/\.run$/, "")}.input.x`]; return true; } },
+    { what: "all commands missing altogether", apply(bp) { if (!bp.commands) return false; delete bp.commands; return true; } },
+  ],
   tree: [
     { what: "a screen given two homes (a copy of a child put under the menu again)", apply(bp) {
       const n = findNode(bp, (x, l) => l.length === 2 && x.path); if (!n) return false; bp.tree.children.push(structuredClone(n)); return true; } },
@@ -266,7 +330,9 @@ export const BREAKS = {
     { what: "an action placed twice", apply(bp) {
       const h = findEntry(bp, (e, k) => k === "action"); if (!h) return false; h.n.actions.push(structuredClone(h.e)); return true; } },
     { what: "an action left out", apply(bp) {
-      const h = findEntry(bp, (e, k) => k === "action"); if (!h) return false; h.n.actions.splice(h.n.actions.indexOf(h.e), 1); return true; } },
+      const h = findEntry(bp, (e, k) => k === "action"); if (!h) return false; h.n.actions.splice(h.n.actions.indexOf(h.e), 1);
+      for (const g of bp.commands?.children || []) g.actions = (g.actions || []).filter((a) => a.action !== h.e.action);   // gone from all commands too
+      return true; } },
     { what: "an action placed at a path it does not declare", apply(bp) {
       const h = findEntry(bp, (e, k) => k === "action" && e.at); if (!h) return false; h.e.at += "/elsewhere"; return true; } },
   ],
@@ -296,7 +362,9 @@ export const BREAKS = {
       const h = findEntry(bp, (e, k) => k === "action" && d.has(e.action)); if (!h) return false; h.e.danger = false; return true; } },
     { what: "a danger action's button left out of the blueprint", apply(bp, pl) {
       const d = new Set(pl.plugs.filter((p) => p.plug === "action" && p.danger).map((p) => p.id));
-      const h = findEntry(bp, (e, k) => k === "action" && d.has(e.action)); if (!h) return false; h.n.actions.splice(h.n.actions.indexOf(h.e), 1); return true; } },
+      const h = findEntry(bp, (e, k) => k === "action" && d.has(e.action)); if (!h) return false; h.n.actions.splice(h.n.actions.indexOf(h.e), 1);
+      for (const g of bp.commands?.children || []) g.actions = (g.actions || []).filter((a) => a.action !== h.e.action);   // gone from all commands too
+      return true; } },
     { what: "a danger action's button pointing at an id the plug list lacks", apply(bp, pl) {
       const d = new Set(pl.plugs.filter((p) => p.plug === "action" && p.danger).map((p) => p.id));
       const h = findEntry(bp, (e, k) => k === "action" && d.has(e.action)); if (!h) return false; h.e.action += "_renamed"; return true; } },
@@ -314,7 +382,7 @@ function make(fixture) {
   const plugsFile = join(FIXTURES, fixture, "plugs.yaml");
   const r = spawnSync(process.execPath, [join(REPO, "build", "blueprint", "make_blueprint.mjs"), "--plugs", plugsFile, "--out", out], { encoding: "utf8" });
   const res = { error: r.status === 0 ? null : `the blueprint maker stopped with code ${r.status}: ${(r.stdout + r.stderr).trim().slice(0, 300)}` };
-  if (!res.error) { res.bp = yamlIo.read(out); res.plugList = yamlIo.read(plugsFile); }
+  if (!res.error) { const whole = yamlIo.read(out); res.plugList = yamlIo.read(plugsFile); res.bp = appTree(whole); }
   made.set(fixture, res);
   return res;
 }

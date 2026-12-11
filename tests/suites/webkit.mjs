@@ -20,7 +20,7 @@ const boxes = (page) => page.evaluate(() => {
 export async function cases(t, opts = {}) {
   if (!opts.full) return [];
   const k = t.manifest.controls;
-  const screens = [["start", []], ["list", [{ row: "services" }, k.choose[0]]]];
+  const screens = [["start", []], ["list", [{ row: "runtime" }, k.choose[0], { row: "services" }, k.choose[0]]]];
   const why = noMock();
   let webkitWhy = null;
   if (!why) { const w = await open("webkit", t.repo); webkitWhy = w.why || null; }
