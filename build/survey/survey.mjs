@@ -11,7 +11,8 @@
 // Deterministic: plugs sorted by id, the time of the run kept out of the plug list (it goes in the report), so the
 // same sources always give the same daegon_plugs.yaml.
 // Error codes: SV_E1 bad folder, SV_E2 workflow unreadable, SV_E3 not a workflow, SV_E4 spec failed to load,
-// SV_E5 no Control catalog cached, SV_E6 catalog unreadable, SV_E7 not a DAEGON app (refused).
+// SV_E5 no Control catalog cached, SV_E6 catalog unreadable, SV_E7 not a DAEGON app (refused), SV_E8 errors found, so
+// the plug list was not replaced.
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -109,6 +110,13 @@ function main() {
   const body = yamlIo.dump(doc);
   const digest = createHash("sha256").update(body).digest("hex");
   mkdirSync(a.out, { recursive: true });
+  // a survey with errors never replaces the plug list: a missing catalog or an unreadable spec would silently shrink
+  // the app (found 2026-12-10: no catalog gave 545 plugs instead of 829 and overwrote the good list)
+  if (errors.length) {
+    report(plugs, workflows, errors, a.out, digest, running);
+    console.log(`SV_E8 ${errors.length} errors, so the plug list was NOT replaced (the last good one is kept). First: ${errors[0]}. Full list: ${join(a.out, "report.md")}`);
+    return 1;
+  }
   writeFileSync(join(a.out, "daegon_plugs.yaml"), PLUG_NOTE + body);
   report(plugs, workflows, errors, a.out, digest, running);
   console.log(`${workflows.length} workflows, ${Object.keys(specs).length} specs, ${commands.length} Control commands -> ${plugs.length} plugs. `

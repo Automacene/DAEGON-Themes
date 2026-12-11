@@ -1,7 +1,7 @@
 // The build steps work: the theme's TypeScript compiles and its generated JavaScript is current; and (full run only)
 // the pipeline runs from end to end: the blueprint, Check against this theme, and the score against the answer key.
 // Survey runs too when this machine has DAEGON (it reads the backend's folders); without them it is skipped, not failed.
-import { noPlugList } from "../lib/daegon_data.mjs";
+import { noCatalog, noPlugList } from "../lib/daegon_data.mjs";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
@@ -36,9 +36,10 @@ export function cases(t, opts = {}) {
   } });
   const daegon = run(t.repo, ["tools/connect/find_daegon.mjs", "--json"]);
   let found = {}; try { found = JSON.parse(daegon.stdout); } catch { /* none */ }
-  if (found.workflows && found.specs) step("build.survey", "Survey (the plug list)", ["build/survey/survey.mjs"], "build/survey/survey.mjs", /0 errors/);
-  else out.push({ id: "build.survey", about: "Survey (skipped: no DAEGON on this machine)", skip: true, check: () => null });
-  const why = !(found.workflows && found.specs) && noPlugList();   // no DAEGON and no plug list from before: nothing to build from
+  const canSurvey = found.workflows && found.specs && !noCatalog();   // Survey needs DAEGON's folders AND its command catalog
+  if (canSurvey) step("build.survey", "Survey (the plug list)", ["build/survey/survey.mjs"], "build/survey/survey.mjs", /0 errors/);
+  else out.push({ id: "build.survey", about: `Survey (skipped: ${!(found.workflows && found.specs) ? "no DAEGON on this machine" : noCatalog()})`, skip: true, check: () => null });
+  const why = !canSurvey && noPlugList();   // no DAEGON and no plug list from before: nothing to build from
   if (why) { for (const id of ["blueprint", "check", "score"]) out.push({ id: `build.${id}`, about: `build.${id} (skipped: ${why})`, skip: true, check: () => null }); return out; }
   step("build.blueprint", "the blueprint", ["build/blueprint/make_blueprint.mjs"], "build/blueprint/make_blueprint.mjs", /blueprint v\d/);
   step("build.check", `Check against ${t.name}`, ["build/check/check.mjs", "--theme", t.name, "--theme-dir", t.root], "build/check/check.mjs", /0 pieces to build/);

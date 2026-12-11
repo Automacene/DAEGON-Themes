@@ -14,10 +14,9 @@ const CATALOG = join(homedir(), ".cache", "daegon", "commands");
 // null when the plug list is here, else why not
 export const noPlugList = () => existsSync(PLUG_LIST) ? null : "no plug list on this machine (Survey makes it where DAEGON is installed)";
 
+// null when DAEGON's command catalog is cached here (Survey and the mock gateway read it), else why not
+export const noCatalog = () => existsSync(CATALOG) && readdirSync(CATALOG).some((f) => f.endsWith(".json")) ? null
+  : "no DAEGON command catalog on this machine (Survey and the mock gateway read it)";
+
 // null when the mock gateway can run here, else why not
-export function noMock() {
-  const p = noPlugList();
-  if (p) return p;
-  const has = existsSync(CATALOG) && readdirSync(CATALOG).some((f) => f.endsWith(".json"));
-  return has ? null : "no DAEGON command catalog on this machine (the mock gateway is shaped from it)";
-}
+export const noMock = () => noPlugList() || noCatalog();

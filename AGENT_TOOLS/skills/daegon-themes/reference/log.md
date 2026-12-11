@@ -321,3 +321,10 @@ Every decision, finding and lesson, dated, moved out of SKILL.md to keep it shor
   wrapped (build/builder/missing.css). New behaviour case feeds 40 long failures at 800x380 and checks both panels
   stay inside the window; proven by putting the old styles back (caught, y -232); selftest plant added.
   The designer approved the WCAG AA look: the six screenshots in tests/fixtures/visual/daegon_terminal/ re-approved.
+- 2026-12-10, lesson (silent failure): when Survey ran without DAEGON's command catalog it still wrote the plug list
+  (545 plugs instead of 829, "1 errors") and everything after it judged a smaller app. Survey now never replaces the
+  plug list when it has errors (SV_E8, the last good list is kept). Found by rehearsing the GitHub run with a fake
+  home folder; the real list was rebuilt (829 plugs, hash 20cda24c3f26). Rehearse GitHub in a fresh clone only.
+- 2026-12-10: first GitHub run: security passed; tests failed only on checks that need this machine (private word
+  list, skill originals, browser plants without DAEGON). Those now skip with the reason; actions moved to v7 (the
+  Node 20 deprecation warnings).

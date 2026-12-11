@@ -9,6 +9,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { loadTheme } from "../lib/theme.mjs";
 import { finish as closeBrowser, stopServer } from "../lib/browser.mjs";
+import { noMock } from "../lib/daegon_data.mjs";
 export const name = "selftest";
 export const slow = true;
 export const once = true;   // the plants are written against daegon_terminal, the first theme
@@ -179,7 +180,9 @@ export function cases(t) {
     try { const f = await failures(dir, QUICK); return f.length ? { file: "tests/suites/selftest.mjs", line: 1, says: `an untouched copy fails ${f.length} cases (first: ${f[0].says})`, fix: "fix the theme, or the copy step" } : null; }
     finally { await drop(dir); }
   } });
-  for (const [what, where, change, suite, only] of MUST_CATCH) out.push({ id: `selftest.catches.${what}`, about: `the ${suite} suite catches ${what}`, check: async () => {
+  // a browser plant cannot be judged where its suite is skipped (no DAEGON, or CI for the approved looks)
+  const browserWhy = (suite) => BROWSER.has(suite) ? (noMock() || (suite === "visual" && process.env.CI ? "approved looks are made on the designer's machine" : null)) : null;
+  for (const [what, where, change, suite, only] of MUST_CATCH) out.push({ id: `selftest.catches.${what}`, about: `the ${suite} suite catches ${what}${browserWhy(suite) ? ` (skipped: ${browserWhy(suite)})` : ""}`, skip: browserWhy(suite) || undefined, check: async () => {
     const known = BROWSER.has(suite) ? new Set() : await baseline();
     const dir = fresh(BROWSER.has(suite));
     try {
