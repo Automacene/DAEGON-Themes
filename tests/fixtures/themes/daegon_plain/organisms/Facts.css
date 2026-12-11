@@ -1,0 +1,8 @@
+/* Facts (organism): the facts about one thing. Only token variables (atoms/*.css). The one place this piece's look is written. */
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 0 var(--space-xl); margin: 0 0 0 var(--size-caret); }
+/* A long value (a date, an id) wraps inside its column instead of running past the edge. */
+/* stacked: each name above its value, for a narrow place such as a side panel (the builder sets it there) */
+.facts-stacked { grid-template-columns: minmax(0, 1fr); margin-left: 0; }
+.facts-stacked .fact-value { margin-bottom: var(--space-sm); }
+/* the item in focus changed: its facts fade in */
+.is-entering .facts { animation: fade-in var(--duration-medium) var(--ease-enter) both; }

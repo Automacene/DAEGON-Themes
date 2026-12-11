@@ -1,0 +1,34 @@
+# An action on several picked items is a button on the list, with those items picked from the list itself (delete,
+# move) and a second pick from another list (the folder to move to). An item screen still carries its own rename.
+about: actions on several picked items, beside an item with its own read
+top: [files, folders]
+screens:
+  files:
+    kind: list
+    items_from: files.list.run
+    detail: files.get.run
+    actions: [files.delete.run, files.move.run]
+    buttons:
+      files.delete.run:
+        label: remove
+        form: [files.delete.input.names]
+        more: [files.delete.input.force]
+        picks: { files.delete.input.names: files }
+      files.move.run:
+        label: move
+        form: [files.move.input.folder, files.move.input.names]
+        picks: { files.move.input.folder: folders, files.move.input.names: files }
+  files / each file:
+    kind: item
+    detail: files.get.run
+    fills_from_pick: [file]   # fixed 2026-12-10: only the one-item name, not the list buttons' several-items name
+    actions: [files.rename.run]
+    buttons:
+      files.rename.run: { label: rename, fills: [files.rename.input.file], form: [files.rename.input.to] }
+  folders:
+    kind: list
+    items_from: files.folders.list.run
+    detail: files.folders.get.run
+  folders / each folder:
+    kind: item
+    detail: files.folders.get.run

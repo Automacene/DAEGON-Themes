@@ -1,0 +1,18 @@
+# A list whose items cannot be opened: no item read, no action on one item. The rows are shown and that is all.
+about: a list with no item read, items only, nothing to open
+top: [tags]
+screens:
+  tags:
+    kind: list
+    items_from: tags.list.run
+    items_only: true
+    no_item: true
+    reads: [tags.list.run]
+    actions: [tags.add.run, tags.merge.run]
+    buttons:
+      tags.add.run: { label: add, form: [tags.add.input.name] }
+      tags.merge.run:
+        label: merge
+        form: [tags.merge.input.names]
+        more: [tags.merge.input.into]
+        picks: { tags.merge.input.names: tags }

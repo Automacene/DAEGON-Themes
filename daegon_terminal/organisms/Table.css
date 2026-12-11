@@ -4,7 +4,7 @@
 .table-head { font-size: var(--type-size-small); color: var(--color-text-dim); padding-bottom: var(--space-xs); border-bottom: var(--size-outline) solid var(--color-line); margin-bottom: var(--space-xs); }
 .table-row { color: var(--color-text-muted); cursor: pointer; transition: color var(--duration-fast) var(--ease-standard); }
 .table-row > span { overflow-wrap: anywhere; }
+.table-row.is-locked { color: var(--color-text-dim); cursor: default; }
 .table-row.is-selected { color: var(--color-text-strong); }
-.table-row.is-selected .caret { visibility: visible; }
 .cell-num { text-align: right; font-variant-numeric: tabular-nums; }
 .cell-dim { color: var(--color-text-dim); font-size: var(--type-size-small); }

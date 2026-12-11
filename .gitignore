@@ -1,7 +1,7 @@
 # Notes stay local: ideas, plans, decisions, session guides.
 NOTES/
 
-# AI coding agents' own folders and settings. The repo's agent tools live in AGENT_TOOLS/.
+# AI coding agents' own folders and settings. The skills and hooks for agents live in AGENT_TOOLS/.
 .claude/
 .codex/
 .cursor/
@@ -20,9 +20,10 @@ __pycache__/
 node_modules/
 
 # This machine's own settings: where its DAEGON backend lives, and the words kept out of the public repo
-AGENT_TOOLS/local/
+tools/local/
 
 # Made from this machine's DAEGON; `npm run all` makes them again
-AGENT_TOOLS/survey/output/
-AGENT_TOOLS/blueprint/output/
-AGENT_TOOLS/check/output/
+build/survey/output/
+build/blueprint/output/
+build/check/output/
+tests/output/

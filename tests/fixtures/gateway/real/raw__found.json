@@ -1,0 +1,37 @@
+{
+  "path": "raw/found",
+  "status": 200,
+  "body": {
+    "found": [
+      {
+        "name": "ollama",
+        "detectable": true,
+        "found": false,
+        "port": 11434,
+        "answers": [],
+        "loopbackOnly": false,
+        "version": null,
+        "bind": "10.0.0.1",
+        "reach": {
+          "address": "10.0.0.1",
+          "port": 11434
+        }
+      },
+      {
+        "name": "postgres",
+        "detectable": true,
+        "found": false,
+        "port": 5432,
+        "answers": [],
+        "loopbackOnly": false,
+        "version": null,
+        "bind": "10.0.0.1",
+        "reach": {
+          "address": "10.0.0.1",
+          "port": 55432
+        }
+      }
+    ],
+    "relays": {}
+  }
+}

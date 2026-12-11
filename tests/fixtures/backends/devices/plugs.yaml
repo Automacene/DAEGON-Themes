@@ -1,0 +1,139 @@
+# Test backend 'devices' (made up): A list whose item has actions but no read of its own: no detail. Same format as the real plug list.
+plug_list_version: 1
+app: daegon
+sources:
+  note: made-up test backend
+counts:
+  input: 4
+  readout: 3
+  action: 3
+plugs:
+- id: devices.list.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: devices:list
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: devices.list.run
+- id: devices.list.run
+  plug: action
+  shape: trigger
+  source: devices:list
+  group: devices
+  label: List
+  says: List
+  kind: read
+  runs: devices list
+  needs: []
+  gives:
+  - devices.list.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: devices
+    method: GET
+- id: devices.reboot.input.device
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: devices:reboot
+  label: device
+  says: The device.
+  feeds: devices.reboot.run
+- id: devices.reboot.input.hard
+  plug: input
+  shape: yes/no
+  shape_basis: type
+  type: boolean
+  required: false
+  default: null
+  source: devices:reboot
+  label: hard
+  says: The hard.
+  feeds: devices.reboot.run
+- id: devices.reboot.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: devices:reboot
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: devices.reboot.run
+- id: devices.reboot.run
+  plug: action
+  shape: trigger
+  source: devices:reboot
+  group: devices
+  label: Reboot
+  says: Reboot
+  kind: action
+  runs: devices reboot
+  needs:
+  - devices.reboot.input.device
+  - devices.reboot.input.hard
+  gives:
+  - devices.reboot.output.result
+  danger: true
+  danger_basis: "catalog: a person confirms it"
+  at:
+  - path: devices/{device}:reboot
+    method: POST
+- id: devices.rename.input.device
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: devices:rename
+  label: device
+  says: The device.
+  feeds: devices.rename.run
+- id: devices.rename.input.name
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: devices:rename
+  label: name
+  says: The name.
+  feeds: devices.rename.run
+- id: devices.rename.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: devices:rename
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: devices.rename.run
+- id: devices.rename.run
+  plug: action
+  shape: trigger
+  source: devices:rename
+  group: devices
+  label: Rename
+  says: Rename
+  kind: action
+  runs: devices rename
+  needs:
+  - devices.rename.input.device
+  - devices.rename.input.name
+  gives:
+  - devices.rename.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: devices/{device}:rename
+    method: POST

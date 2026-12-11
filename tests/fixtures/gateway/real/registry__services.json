@@ -1,0 +1,45 @@
+{
+  "path": "registry/services",
+  "status": 200,
+  "body": [
+    {
+      "name": "daegon/cache_memory",
+      "service": "cache_memory",
+      "version": "1.0.0",
+      "description": "xxxxxxxxxx",
+      "skills": [
+        70804
+      ],
+      "settings": {},
+      "operations": 4,
+      "running": false,
+      "committed": "xxxxxxxxxx"
+    },
+    {
+      "name": "daegon/echo",
+      "service": "echo",
+      "version": "1.0.0",
+      "description": "xxxxxxxxxx",
+      "skills": [
+        605
+      ],
+      "settings": {},
+      "operations": 1,
+      "running": false,
+      "committed": "xxxxxxxxxx"
+    },
+    {
+      "name": "daegon/embedding",
+      "service": "embedding",
+      "version": "1.0.0",
+      "description": "xxxxxxxxxx",
+      "skills": [
+        70701
+      ],
+      "settings": {},
+      "operations": 1,
+      "running": false,
+      "committed": "xxxxxxxxxx"
+    }
+  ]
+}

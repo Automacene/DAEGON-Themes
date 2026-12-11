@@ -1,0 +1,51 @@
+{
+  "path": "registry/ops",
+  "status": 200,
+  "body": [
+    {
+      "id": "xxxxxxxxxx",
+      "name": "daegon/cache_memory/delete",
+      "version": "1.0.0",
+      "description": "xxxxxxxxxx",
+      "service": "cache_memory",
+      "topic": "xxxxxxxxxx",
+      "reply": "xxxxxxxxxx",
+      "timeout": "xxx",
+      "skills": [
+        70804
+      ],
+      "created": "xxxxxxxxxx",
+      "running": []
+    },
+    {
+      "id": "xxxxxxxxxx",
+      "name": "daegon/cache_memory/expire",
+      "version": "1.0.0",
+      "description": "xxxxxxxxxx",
+      "service": "cache_memory",
+      "topic": "xxxxxxxxxx",
+      "reply": "xxxxxxxxxx",
+      "timeout": "xxx",
+      "skills": [
+        70804
+      ],
+      "created": "xxxxxxxxxx",
+      "running": []
+    },
+    {
+      "id": "xxxxxxxxxx",
+      "name": "daegon/cache_memory/hgetall",
+      "version": "1.0.0",
+      "description": "xxxxxxxxxx",
+      "service": "cache_memory",
+      "topic": "xxxxxxxxxx",
+      "reply": "xxxxxxxxxx",
+      "timeout": "xxx",
+      "skills": [
+        70804
+      ],
+      "created": "xxxxxxxxxx",
+      "running": []
+    }
+  ]
+}

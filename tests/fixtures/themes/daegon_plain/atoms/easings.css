@@ -1,0 +1,8 @@
+/* daegon_plain atoms: animation curves. Every timing function in the theme is one of these. */
+:root {
+  --ease-standard: ease-out;                      /* default for hover and selection */
+  --ease-enter: cubic-bezier(0.2, 0, 0, 1);       /* things arriving: fast start, soft landing */
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);        /* things leaving: soft start, fast finish */
+  --ease-linear: linear;                          /* constant speed: progress */
+  --ease-steps: steps(2, jump-none);              /* hard on/off, no in-between: caret blink, terminal flicker */
+}

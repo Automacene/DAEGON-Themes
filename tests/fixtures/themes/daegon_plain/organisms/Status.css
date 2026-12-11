@@ -1,0 +1,4 @@
+/* Status (organism, view.status): the state at a glance, its mark and word, with where and since when under it. Only token variables (atoms/*.css). The one place this piece's look is written. Approved by the designer 2026-12-10 (mockup/pieces). */
+.status { display: flex; flex-direction: column; gap: var(--space-xs); margin-left: var(--size-caret); }
+.status-line { color: var(--color-text-strong); }
+.status-sub { color: var(--color-text-muted); font-size: var(--type-size-small); }

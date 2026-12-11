@@ -1,0 +1,10 @@
+{
+  "path": "images/daegon:latest",
+  "status": 200,
+  "body": {
+    "image": "daegon:latest",
+    "here": true,
+    "inRegistry": true,
+    "registry": "xxxxxxxxxx"
+  }
+}

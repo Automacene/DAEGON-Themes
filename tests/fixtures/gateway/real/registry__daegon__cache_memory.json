@@ -1,0 +1,24 @@
+{
+  "path": "registry/daegon/cache_memory",
+  "status": 200,
+  "body": {
+    "annotations": {
+      "daegon.kind": "xxxxxxx",
+      "daegon.service": "xxxxxxxxxx"
+    },
+    "authors": [
+      "xxxxxx"
+    ],
+    "created_at": "xxxxxxxxxx",
+    "description": "xxxxxxxxxx",
+    "locators": [],
+    "name": "daegon/cache_memory",
+    "schema_version": "xxxxx",
+    "skills": [
+      {
+        "id": 70804
+      }
+    ],
+    "version": "1.0.0"
+  }
+}

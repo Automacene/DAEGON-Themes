@@ -7,3 +7,7 @@
   --duration-stagger: 30ms;    /* the step between list rows when a list appears row by row */
   --duration-blink: 1000ms;    /* one full caret blink */
 }
+/* Reduced motion (the viewer's setting): every duration becomes 0ms, so nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  :root { --duration-fast: var(--duration-instant); --duration-medium: var(--duration-instant); --duration-slow: var(--duration-instant); --duration-stagger: var(--duration-instant); --duration-blink: var(--duration-instant); }
+}

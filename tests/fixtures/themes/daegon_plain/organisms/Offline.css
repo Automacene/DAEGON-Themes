@@ -1,0 +1,4 @@
+/* Offline (organism, not_connected): the gateway does not answer: say so, and what still works. Only token variables (atoms/*.css). The one place this piece's look is written. Approved by the designer 2026-12-10 (mockup/pieces). */
+.offline { display: flex; flex-direction: column; gap: var(--space-xs); margin: var(--space-xxl) 0 0 var(--size-caret); }
+.offline-line { color: var(--color-text-strong); }
+.offline-still { color: var(--color-text-muted); font-size: var(--type-size-small); }

@@ -1,0 +1,151 @@
+# Test backend 'orders_unlisted' (made up): Items nothing lists: a read of one order and its actions, no list read. Same format as the real plug list.
+plug_list_version: 1
+app: daegon
+sources:
+  note: made-up test backend
+counts:
+  input: 5
+  readout: 3
+  action: 3
+plugs:
+- id: orders.cancel.input.order
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: orders:cancel
+  label: order
+  says: The order.
+  feeds: orders.cancel.run
+- id: orders.cancel.input.reason
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: false
+  default: null
+  source: orders:cancel
+  label: reason
+  says: The reason.
+  feeds: orders.cancel.run
+- id: orders.cancel.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: orders:cancel
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: orders.cancel.run
+- id: orders.cancel.run
+  plug: action
+  shape: trigger
+  source: orders:cancel
+  group: orders
+  label: Cancel
+  says: Cancel
+  kind: action
+  runs: orders cancel
+  needs:
+  - orders.cancel.input.order
+  - orders.cancel.input.reason
+  gives:
+  - orders.cancel.output.result
+  danger: true
+  danger_basis: "catalog: a person confirms it"
+  at:
+  - path: orders/{order}:cancel
+    method: POST
+- id: orders.get.input.full
+  plug: input
+  shape: yes/no
+  shape_basis: type
+  type: boolean
+  required: false
+  default: null
+  source: orders:get
+  label: full
+  says: The full.
+  feeds: orders.get.run
+- id: orders.get.input.order
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: orders:get
+  label: order
+  says: The order.
+  feeds: orders.get.run
+- id: orders.get.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: orders:get
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: orders.get.run
+- id: orders.get.run
+  plug: action
+  shape: trigger
+  source: orders:get
+  group: orders
+  label: Get
+  says: Get
+  kind: read
+  runs: orders get
+  needs:
+  - orders.get.input.order
+  - orders.get.input.full
+  gives:
+  - orders.get.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: orders/{order}
+    method: GET
+- id: orders.place.input.customer
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: orders:place
+  label: customer
+  says: The customer.
+  feeds: orders.place.run
+- id: orders.place.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: orders:place
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: orders.place.run
+- id: orders.place.run
+  plug: action
+  shape: trigger
+  source: orders:place
+  group: orders
+  label: Place
+  says: Place
+  kind: action
+  runs: orders place
+  needs:
+  - orders.place.input.customer
+  gives:
+  - orders.place.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: orders
+    method: POST

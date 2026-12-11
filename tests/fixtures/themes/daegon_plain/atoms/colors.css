@@ -1,0 +1,11 @@
+/* daegon_plain colors (a test theme): dark on light, every text pair at WCAG AA or better. */
+:root {
+  --color-ground: #f7f7f4;
+  --color-text: #1d1d1b;
+  --color-text-strong: #000000;
+  --color-text-muted: #55554f;
+  --color-text-dim: #66665f;
+  --color-line: #8c8c85;
+  --color-fill: #1d1d1b;
+  --color-on-fill: #f7f7f4;
+}

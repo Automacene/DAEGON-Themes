@@ -6,15 +6,15 @@ workflow or the gateway.
 ## Run it, in order (from the repo root)
 
 ```
-node AGENT_TOOLS/survey/survey.mjs                    # plug list: AGENT_TOOLS/survey/output/daegon_plugs.yaml
-node AGENT_TOOLS/blueprint/make_blueprint.mjs         # blueprint: AGENT_TOOLS/blueprint/output/daegon_control.blueprint.yaml
-node AGENT_TOOLS/check/check.mjs [--theme NAME]       # AGENT_TOOLS/check/output/report.md; exit 1 if anything failed
-node AGENT_TOOLS/builder/build_components.mjs daegon_terminal   # the theme's TypeScript -> <theme>/generated/
+node build/survey/survey.mjs                    # plug list: build/survey/output/daegon_plugs.yaml
+node build/blueprint/make_blueprint.mjs         # blueprint: build/blueprint/output/daegon_control.blueprint.yaml
+node build/check/check.mjs [--theme NAME]       # build/check/output/report.md; exit 1 if anything failed
+node build/components/build_components.mjs daegon_terminal   # the theme's TypeScript -> <theme>/generated/
 ```
-node AGENT_TOOLS/check/score.mjs                      # test only: score against check/answer_keys/*.yaml
+node build/check/score.mjs                      # test only: score against check/answer_keys/*.yaml
 Run the build step after any `.ts` change in a theme (Node 22.13+; it prints an ExperimentalWarning, which is fine).
-Then look: `preview_start` with `themes-preview` (runs `AGENT_TOOLS/builder/serve.mjs`, raw Node, which sends no-store
-so the browser never shows an old copy of a theme file), open `http://127.0.0.1:8787/AGENT_TOOLS/builder/`
+Then look: `preview_start` with `themes-preview` (runs `build/builder/serve.mjs`, raw Node, which sends no-store
+so the browser never shows an old copy of a theme file), open `http://localhost:8787/build/builder/`
 (`?theme=daegon_terminal`). Pieces the theme lacks are marked on screen and listed in a corner panel.
 Results 2026-12-10: 829 plugs, 0 errors; blueprint v3: 19 top-level screens, 15 lists, 88 item screens, 0 fields
 outside a form; Check: placed, known, wired, tree, picks, template PASS; components FAIL (28 of 41 pieces to build,
@@ -57,14 +57,14 @@ The builder loads the atoms, then molecule styles, organism styles and the templ
 build on each other), imports each TypeScript component from `generated/`, and cleans the template markup (removes
 scripts, iframes, inline handlers and inline styles) before using it.
 
-## The connection (`AGENT_TOOLS/connect/`): automatic, a designer sets nothing up
+## The connection (`tools/connect/`): automatic, a designer sets nothing up
 
 - `find_daegon.mjs` finds DAEGON on the machine, reading only: the workflows folder (from what the running workflow
   containers mount, else DAEGON's install places), the specs folder (walking up from what the service containers mount
   to a `specs/` folder), the gateway address (`/run/daegon/service.json`, else 127.0.0.1:47820) and DAEGON Control's
   this account's enrolled DAEGON operator (`~/.config/daegon/operator` + `operator-cert.pub`; never a DAEGON Control
-  installation key). `node AGENT_TOOLS/connect/find_daegon.mjs` prints each with where it came from; `--json` for tools.
-  Overrides, for agents and tests only: DAEGON_WORKFLOWS, DAEGON_SPECS, DAEGON_GATEWAY, `AGENT_TOOLS/local/paths.yaml`.
+  installation key). `node tools/connect/find_daegon.mjs` prints each with where it came from; `--json` for tools.
+  Overrides, for agents and tests only: DAEGON_WORKFLOWS, DAEGON_SPECS, DAEGON_GATEWAY, `tools/local/paths.yaml`.
 - `auto.mjs` `connect()`: the real gateway (it answers and a key exists), else the mock (started on 8790 if not
   running), else none. DAEGON_CONNECT=daegon|mock|none forces one.
 - `daegon_client.mjs`: GET /challenge, sign the challenge text with `ssh-keygen -Y sign -n daegon-gateway`, POST
@@ -72,7 +72,7 @@ scripts, iframes, inline handlers and inline styles) before using it.
 - `tree_handler.mjs` answers /tree for `builder/serve.mjs` (the preview) and `bridge.mjs` (port 8791, for a built app
   such as a Tauri window). The builder's status line names what it is connected to.
 
-## The builder (`AGENT_TOOLS/builder/`)
+## The builder (`build/builder/`)
 
 `index.html` wires it; `load_theme.js` loads and cleans a theme; `build_components.mjs` checks and builds a theme's
 TypeScript; `from_blueprint.js` turns the blueprint and the plug list into screens (labels, descriptions, danger from

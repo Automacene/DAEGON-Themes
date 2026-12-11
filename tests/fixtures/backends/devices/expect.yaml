@@ -1,0 +1,15 @@
+# A list whose item has actions but no read of its own: the item opens, shows buttons, and names no detail.
+about: an item with actions and no read of its own
+top: [devices]
+screens:
+  devices:
+    kind: list
+    items_from: devices.list.run
+    no_detail: true
+  devices / each device:
+    kind: item
+    no_detail: true
+    actions: [devices.reboot.run, devices.rename.run]
+    buttons:
+      devices.reboot.run: { label: reboot, fills: [devices.reboot.input.device], more: [devices.reboot.input.hard] }
+      devices.rename.run: { label: rename, fills: [devices.rename.input.device], form: [devices.rename.input.name] }

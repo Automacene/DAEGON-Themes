@@ -23,18 +23,23 @@ The first theme: DAEGON Control as a centered terminal menu. Nothing crazy.
 - `atoms/`: the tokens, CSS only, one small file per kind: `colors.css` (ground #0b0b0c, text #e9e9e6...),
   `typography.css`, `spacing.css`, `sizes.css` (column 680px...), `durations.css` (fast 90ms...), `easings.css`,
   `animations.css` (the movement types: fade-in, fade-out, rise-in, blink). `main.css` only imports them.
-- `molecules/`: clusters of atoms, one file each: `Button.ts` + `Button.css` (outline, fills on hover or selection),
-  `Field.css`, `Caret.css`, `Mark.css`, `Text.css`, `Rule.css`, `Key.css`.
-- `organisms/`: built from atoms and molecules: MenuRow, Path, Menu, Facts, LogLines, Fields, Actions, Head, Reply,
-  Keys and their parts, one CSS file each.
-- `templates/terminal/`: `layout.html` (the centered column and its six slots: title, status, path, view, reply,
-  keys), `layout.css`, `slots.yaml` (what each slot accepts).
+- `molecules/`: built from atoms only, one file each: Text, Caret, Mark, Rule, Key, Required, Default, Limits,
+  Toggle, FieldKind, Values, Locked, Scrollbar, PathPart, LogLine, Says, ValueList, Secret.
+- `organisms/`: built from smaller components (each says which in theme.yaml, `uses:`): Button (`Button.ts` +
+  `Button.css`), Field, FieldLine, More, MenuRow, Menu, Path, Fact, Facts, Head, Keys, KeyHint, Form, Table, Logs and
+  the other views.
+- `templates/terminal/`: `layout.html` (three fixed columns: the centered column with title, status, path, view,
+  reply and keys, a left panel and the right detail panel; brand slots made ready but not placed), `layout.css`
+  (places regions only), `slots.yaml` (what each slot accepts).
 - `types/shared.ts`: the TypeScript interfaces Button.ts imports (Marks, Handlers).
 - `generated/`: the JavaScript built from the TypeScript (`node AGENT_TOOLS/builder/build_components.mjs
   daegon_terminal`); never edited.
-See it drawn with the real app: `http://127.0.0.1:8787/AGENT_TOOLS/builder/?theme=daegon_terminal`.
+See it drawn with the real app: `npm run preview`, then `http://localhost:8787/build/builder/?theme=daegon_terminal`.
+Check it: `npm test` (or `npm run watch` while designing).
 
-`mockup/` holds the look, settled before anything is connected:
+`mockup/` holds the look, settled before anything is connected. Its `tokens.css` and `kit.css` are the frozen
+reference of mockup v2 (their own older names); the theme's values live in `atoms/`. `mockup/pieces/` is the
+components sheet and loads the theme's real files:
 - `tokens.css`: every colour, size, spacing and timing as a variable (`--ground: #0b0b0c`, `--column: 680px`...).
 - `kit.css`: the head, path, menu rows, facts, outline buttons, log lines, states and key hints, from those variables.
 - `menu.js`: sample data, DAEGON Control's real sections (stack, machines, services, workflows, functions,
@@ -43,7 +48,7 @@ See it drawn with the real app: `http://127.0.0.1:8787/AGENT_TOOLS/builder/?them
   reply line; a danger action (stop, down, remove, tidy) asks for a second press. Nothing is called.
 - `index.html`: the page shell, classes only.
 
-Open it through the themes-preview server: `http://127.0.0.1:8787/daegon_terminal/mockup/`.
+Open it through the preview server: `http://localhost:8787/daegon_terminal/mockup/`.
 
 ## Status
 
@@ -72,3 +77,11 @@ Open it through the themes-preview server: `http://127.0.0.1:8787/daegon_termina
   Working, Error, Offline. New marks: working, add, more, remove, opens, yes, no. Check: 41 of 41 required pieces.
   The builder draws the form pieces now (pick lines, required stars, defaults, yes/no, list values, more options);
   the value and view pieces wait for live data from the gateway.
+- 2026-12-10: three fixed columns (centered 680 px column, left panel, right detail panel showing the item in focus);
+  key hints centered; brand slots made ready.
+- 2026-12-10: hierarchy audit and the test suite: Button, Field, FieldLine and More became organisms (they hold other
+  components); Says, PathPart, LogLine, ValueList and Secret became molecules (atoms only); every rule now sits in the
+  component that owns it (the caret's selected state said once in Caret, each row owns its locked look, Field owns its
+  input's states, Facts owns its stacked variant); reduced motion moved to durations.css; the number field's width is
+  a token. The live app's look is unchanged (13 elements x 16 properties compared before and after); the components
+  sheet now loads all 45 component files, so it matches the app. Tests: all pass.

@@ -82,12 +82,16 @@
         ".claude",
         "NOTES",
         "AGENT_TOOLS",
-        "node_modules"
+        "node_modules",
+        "build",
+        "tools",
+        "tests"
       ],
       "theme_dir_name": "^daegon_[a-z0-9_]+$",
       "_theme_note": "The designer, 2026-12-10: every theme is its own folder at the top of the repo, named daegon_<name> (daegon_terminal); there is no themes/ folder. Each is self-contained.",
       "_root_dirs_note": "Add a folder here when the designer agrees to it (for example one per program: survey, check, builder, kit).",
-      "_node_note": "The designer, 2026-12-10: the tools are raw Node (Tauri builds); package.json and its lock at the top, node_modules from npm install (ignored by git)."
+      "_node_note": "The designer, 2026-12-10: the tools are raw Node (Tauri builds); package.json and its lock at the top, node_modules from npm install (ignored by git).",
+      "_layout_note": "The designer, 2026-12-10: AGENT_TOOLS/ holds only what an agent uses (skills, hooks, their sync); build/ holds the building scripts (survey, blueprint, check, components, builder); tools/ the other tools (connect, mock gateway, scrub, yaml_io, local/); tests/ the test suite."
     }
   ],
   "mirrors_file": "<drive>/DAEGON-Themes/AGENT_TOOLS/mirrors.yaml",

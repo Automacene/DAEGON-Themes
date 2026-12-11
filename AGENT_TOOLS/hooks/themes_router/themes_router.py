@@ -8,7 +8,9 @@ table and these hooks can never disagree. Three commands, all read only on the d
   prompt  UserPromptSubmit. In the repo, or when the message uses the work's words: one line naming the master and the
           routes this message calls (by its words), with what to read for each.
   post    PostToolUse on Write|Edit|MultiEdit. A file of the repo was edited: the route its path calls, with what to
-          read and what to run after, once per route per session.
+          read and what to run after, once per route per session; and after every edit to a theme, the build or the
+          tests, the quick tests (tests/run.mjs --quick, under a second): any failure goes straight to the agent with
+          its file, line and fix, and "pass again" once it is fixed.
   stop    Stop. Theme or tool files changed after Check last ran in this session: stops the turn once, asking for
           `npm run check`. The same finding never stops a turn twice.
 Errors print TR_E<code> to stderr and never block (a broken router must not stop work).
@@ -69,19 +71,45 @@ def post(cfg, data):
         return
     rel = full[len(repo) + 1:]
     route = next((r for r in cfg["routes"] if any(re.search(p, rel) for p in r.get("paths", []))), None)
-    if not route:
-        return
     f, st = state(data.get("session_id"))
-    seen = set(st.get("routes", []))
-    if route["id"] in seen:
-        return
-    seen.add(route["id"])
-    st["routes"] = sorted(seen)
+    parts = []
+    if route and route["id"] not in set(st.get("routes", [])):   # the route's reading, once per session
+        st["routes"] = sorted(set(st.get("routes", [])) | {route["id"]})
+        msg = f"MASTER CONTROL route {route['id']} ({rel}): read {where(route)}."
+        if route.get("then"):
+            msg += f" When done: {route['then']}."
+        parts.append(msg)
+    # the quick tests after every edit to a theme or the build, so a broken rule is seen the moment it is written
+    if re.match(r"^(daegon_[a-z0-9_]+|build|tests)/", rel):
+        tests = quick_tests(repo, rel)
+        if tests is not None:
+            failed, problems = tests
+            if failed:
+                place = lambda p: "" if str(p.get('says', '')).startswith(str(p.get('file'))) else f"{p.get('file')}:{p.get('line')} "
+                lines = [f"- {place(p)}{p.get('says')}. Fix: {p.get('fix')}" for p in problems[:5]]
+                parts.append(f"TESTS: {failed} failing after this edit (npm run test:quick):\n" + "\n".join(lines))
+            elif st.get("tests_failed"):
+                parts.append("TESTS: all quick tests pass again.")
+            st["tests_failed"] = failed
     f.write_text(json.dumps(st))
-    msg = f"MASTER CONTROL route {route['id']} ({rel}): read {where(route)}."
-    if route.get("then"):
-        msg += f" When done: {route['then']}."
-    print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": msg}}))
+    if parts:
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": "\n".join(parts)}}))
+
+
+def quick_tests(repo, rel):
+    """(failed, problems) from `node tests/run.mjs --quick --json` (one theme when the edit is in one), else None."""
+    import subprocess
+    cmd = ["node", str(Path(repo) / "tests" / "run.mjs"), "--quick", "--json"]
+    m = re.match(r"^(daegon_[a-z0-9_]+)/", rel)
+    if m:
+        cmd += ["--theme", m.group(1)]
+    try:
+        r = subprocess.run(cmd, cwd=repo, capture_output=True, text=True, timeout=20)
+        out = json.loads(r.stdout.strip().splitlines()[-1])
+        return out.get("failed", 0), out.get("problems", [])
+    except Exception as e:  # noqa: BLE001 - the router never blocks work
+        print(f"TR_E4 quick tests could not run: {e}", file=sys.stderr)
+        return None
 
 
 def events(transcript):

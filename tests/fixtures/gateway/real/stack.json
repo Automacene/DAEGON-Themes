@@ -1,0 +1,10 @@
+{
+  "path": "stack",
+  "status": 200,
+  "body": {
+    "local": true,
+    "down": false,
+    "connected": null,
+    "reads": "xxxxxxxxxx"
+  }
+}

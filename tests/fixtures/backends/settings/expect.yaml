@@ -1,0 +1,28 @@
+# A settings-only app: every screen is a view, writes are forms behind buttons, nothing is a list.
+about: views and forms, no lists
+top: [about, display, network]
+no_kinds: [list, item]
+screens:
+  about:
+    kind: view
+    reads: [settings.about.run]
+  display:
+    kind: view
+    reads: [settings.display.get.run]
+    actions: [settings.display.reset.run, settings.display.set.run]
+    buttons:
+      settings.display.reset.run: { label: reset, more: [settings.display.reset.input.keep_network] }
+      settings.display.set.run: { label: set, form: [settings.display.set.input.brightness], more: [settings.display.set.input.night] }
+  network:
+    kind: view
+    reads: [settings.network.get.run]
+    actions: [settings.network.join.run]
+    children: [proxy]
+    buttons:
+      settings.network.join.run: { label: join, form: [settings.network.join.input.ssid], more: [settings.network.join.input.key] }
+  network / proxy:
+    kind: view
+    reads: [settings.network.proxy.run]
+    actions: [settings.network.proxy_set.run]
+    buttons:
+      settings.network.proxy_set.run: { label: set, form: [settings.network.proxy_set.input.host, settings.network.proxy_set.input.port] }

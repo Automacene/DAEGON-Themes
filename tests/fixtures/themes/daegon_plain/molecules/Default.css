@@ -1,0 +1,2 @@
+/* Default (molecule, input.default): the value used when a field is left empty, dim after the field. Only token variables (atoms/*.css). The one place this piece's look is written. Approved by the designer 2026-12-10 (mockup/pieces). */
+.field-default { color: var(--color-text-dim); font-size: var(--type-size-small); white-space: nowrap; }

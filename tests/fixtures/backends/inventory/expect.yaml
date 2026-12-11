@@ -1,0 +1,46 @@
+# Nested lists (warehouses, then the items in one), actions on items, and a reorder that needs a pick from another list
+# (the suppliers).
+about: warehouses/{w}/items/{i} nested lists, item actions, an action needing a pick from another list
+top: [suppliers, warehouses]
+screens:
+  warehouses:
+    kind: list
+    items_from: inventory.warehouses.list.run
+    detail: inventory.warehouses.get.run
+    actions: [inventory.warehouses.add.run]
+    buttons:
+      inventory.warehouses.add.run: { label: add, form: [inventory.warehouses.add.input.name], more: [inventory.warehouses.add.input.city] }
+  warehouses / each warehouse:
+    kind: item
+    detail: inventory.warehouses.get.run
+    children: [items]
+  warehouses / each warehouse / items:
+    kind: list
+    items_from: inventory.items.list.run
+    detail: inventory.items.get.run
+  warehouses / each warehouse / items / each item:
+    kind: item
+    detail: inventory.items.get.run
+    reads: [inventory.items.get.run]
+    actions: [inventory.items.discard.run, inventory.items.reorder.run, inventory.items.restock.run]
+    buttons:
+      inventory.items.discard.run:
+        label: remove
+        fills: [inventory.items.discard.input.item, inventory.items.discard.input.warehouse]
+      inventory.items.reorder.run:
+        label: reorder
+        fills: [inventory.items.reorder.input.item, inventory.items.reorder.input.warehouse]
+        form: [inventory.items.reorder.input.supplier]
+        more: [inventory.items.reorder.input.quantity]
+        picks: { inventory.items.reorder.input.supplier: suppliers }
+      inventory.items.restock.run:
+        label: restock
+        fills: [inventory.items.restock.input.item, inventory.items.restock.input.warehouse]
+        form: [inventory.items.restock.input.quantity]
+  suppliers:
+    kind: list
+    items_from: inventory.suppliers.list.run
+    detail: inventory.suppliers.get.run
+  suppliers / each supplier:
+    kind: item
+    detail: inventory.suppliers.get.run

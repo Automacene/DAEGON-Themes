@@ -1,0 +1,70 @@
+{
+  "path": "functions/available",
+  "status": 200,
+  "body": {
+    "source": "Automacene/FunctionalSkills/main",
+    "online": true,
+    "unreachable": null,
+    "skills": [
+      {
+        "function": "xxxxxxxxxx",
+        "title": "xxxxxxxxxx",
+        "version": "1.0.0",
+        "description": "xxxxxxxxxx",
+        "inputs": [
+          "xxxxxxxxxx",
+          "xxxxxxxxxx",
+          "xxxxxxxxxx"
+        ],
+        "output": [
+          "xxxxxxxxxx",
+          "xxxxxxxxxx",
+          "xxxxxxxxxx"
+        ],
+        "ref": "xxxxxxxxxx",
+        "at": "xxxx",
+        "differs": false,
+        "deployed": false
+      },
+      {
+        "function": "xxxxxxxxxx",
+        "title": "xxxxxxxxxx",
+        "version": "1.0.0",
+        "description": "xxxxxxxxxx",
+        "inputs": [
+          "xxxxxxxxxx",
+          "xxxxxxxxxx",
+          "xxxxxxxxxx"
+        ],
+        "output": [
+          "xxxxxxxxxx",
+          "xxxxxxxxxx"
+        ],
+        "ref": "xxxxxxxxxx",
+        "at": "xxxx",
+        "differs": false,
+        "deployed": false
+      },
+      {
+        "function": "xxxxxxxxxx",
+        "title": "xxxxxxxxxx",
+        "version": "1.0.0",
+        "description": "xxxxxxxxxx",
+        "inputs": [
+          "xxxxxxxxxx",
+          "xxxxxxxxxx",
+          "xxxxxxxxxx"
+        ],
+        "output": [
+          "xxxxxxxxxx",
+          "xxxxxxxxxx",
+          "xxxxxxxxxx"
+        ],
+        "ref": "xxxxxxxxxx",
+        "at": "xxxx",
+        "differs": false,
+        "deployed": false
+      }
+    ]
+  }
+}

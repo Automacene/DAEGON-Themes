@@ -1,0 +1,25 @@
+{
+  "path": "networks",
+  "status": 200,
+  "body": [
+    {
+      "name": "daegon",
+      "role": "hub",
+      "range": "10.0.0.0/24",
+      "address": "10.0.0.1",
+      "hubPublicKey": null,
+      "endpoint": "xxxxxxxxxx",
+      "port": 51820,
+      "members": [
+        {
+          "name": "code-station",
+          "publicKey": "xxxxxxxxxx",
+          "address": "10.0.0.1",
+          "heard": null
+        }
+      ],
+      "interface": "xxxxxxxxx",
+      "up": true
+    }
+  ]
+}

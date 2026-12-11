@@ -1,0 +1,109 @@
+# DAEGON Themes on GitHub: every pull request and every push to main.
+#
+#   gate      a pull request from someone who is not a maintainer may change theme folders (daegon_<name>/) only;
+#             build/, tools/, tests/, .github/ and the rest need a maintainer.
+#   security  every theme folder the pull request changes is scanned by the scanner from MAIN (tests/scan_theme.mjs),
+#             never the pull request's own copy, so a pull request cannot weaken the scan that judges it: no address
+#             outside the theme, no script, network call, storage, eval, hidden character, link, program or blob.
+#   tests     the whole suite. On GitHub there is no DAEGON, so the suites that need it (the build from DAEGON's
+#             folders, the mock gateway, the browser checks, the approved looks) skip and say why; everything that
+#             judges a theme on its own runs: security, contrast and access, atoms and levels, inline styles, the
+#             manifest, the fake backends, the unit tests, privacy.
+#
+# Nothing here has write access or secrets (pull_request, never pull_request_target), and installs run without
+# package scripts. Make "gate", "security" and "tests" required checks for main in the repository's branch rules.
+name: tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: only theme folders, unless a maintainer
+        env:
+          ASSOCIATION: ${{ github.event.pull_request.author_association }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          case "$ASSOCIATION" in OWNER|MEMBER|COLLABORATOR) echo "a maintainer: any file may change"; exit 0;; esac
+          outside=$(git diff --name-only "$BASE" "$HEAD" | grep -Ev '^daegon_[a-z0-9_]+/' || true)
+          if [ -n "$outside" ]; then
+            echo "::error::a theme contribution may change only daegon_<name>/ folders; these need a maintainer:"
+            echo "$outside"
+            exit 1
+          fi
+          echo "only theme folders changed"
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - name: the scanner, from main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: scanner
+          persist-credentials: false
+      - name: what is being checked
+        uses: actions/checkout@v4
+        with:
+          path: work
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: install the scanner's one package (no package scripts)
+        working-directory: scanner
+        run: npm ci --ignore-scripts --omit=dev
+      - name: scan every theme folder
+        run: |
+          status=0
+          for d in work/daegon_*/ work/tests/fixtures/themes/daegon_*/; do
+            [ -d "$d" ] || continue
+            echo "::group::scan $d"
+            node scanner/tests/scan_theme.mjs "$d" || status=1
+            echo "::endgroup::"
+          done
+          exit $status
+
+  tests:
+    needs: security
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: the browsers for the browser checks
+        run: npx playwright install --with-deps chromium webkit
+      - name: every suite
+        env:
+          CI: "true"
+        run: npm test
+      - name: the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: tests/output/report.md
+          if-no-files-found: ignore

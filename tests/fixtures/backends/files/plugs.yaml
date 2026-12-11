@@ -1,0 +1,295 @@
+# Test backend 'files' (made up): An action on several picked items, beside an item with its own read. Same format as the real plug list.
+plug_list_version: 1
+app: daegon
+sources:
+  note: made-up test backend
+counts:
+  input: 8
+  readout: 7
+  action: 7
+plugs:
+- id: files.delete.input.force
+  plug: input
+  shape: yes/no
+  shape_basis: type
+  type: boolean
+  required: false
+  default: null
+  source: files:delete
+  label: force
+  says: The force.
+  feeds: files.delete.run
+- id: files.delete.input.names
+  plug: input
+  shape: list
+  shape_basis: type
+  type: array
+  required: true
+  default: null
+  source: files:delete
+  label: names
+  says: The names.
+  feeds: files.delete.run
+- id: files.delete.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: files:delete
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: files.delete.run
+- id: files.delete.run
+  plug: action
+  shape: trigger
+  source: files:delete
+  group: files
+  label: Delete
+  says: Delete
+  kind: action
+  runs: files delete
+  needs:
+  - files.delete.input.names
+  - files.delete.input.force
+  gives:
+  - files.delete.output.result
+  danger: true
+  danger_basis: "catalog: a person confirms it"
+  at:
+  - path: files/{names[]*}
+    method: DELETE
+- id: files.folders.get.input.folder
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: files:folders.get
+  label: folder
+  says: The folder.
+  feeds: files.folders.get.run
+- id: files.folders.get.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: files:folders.get
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: files.folders.get.run
+- id: files.folders.get.run
+  plug: action
+  shape: trigger
+  source: files:folders.get
+  group: folders
+  label: Get
+  says: Get
+  kind: read
+  runs: files folders get
+  needs:
+  - files.folders.get.input.folder
+  gives:
+  - files.folders.get.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: folders/{folder}
+    method: GET
+- id: files.folders.list.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: files:folders.list
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: files.folders.list.run
+- id: files.folders.list.run
+  plug: action
+  shape: trigger
+  source: files:folders.list
+  group: folders
+  label: List
+  says: List
+  kind: read
+  runs: files folders list
+  needs: []
+  gives:
+  - files.folders.list.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: folders
+    method: GET
+- id: files.get.input.file
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: files:get
+  label: file
+  says: The file.
+  feeds: files.get.run
+- id: files.get.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: files:get
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: files.get.run
+- id: files.get.run
+  plug: action
+  shape: trigger
+  source: files:get
+  group: files
+  label: Get
+  says: Get
+  kind: read
+  runs: files get
+  needs:
+  - files.get.input.file
+  gives:
+  - files.get.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: files/{file}
+    method: GET
+- id: files.list.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: files:list
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: files.list.run
+- id: files.list.run
+  plug: action
+  shape: trigger
+  source: files:list
+  group: files
+  label: List
+  says: List
+  kind: read
+  runs: files list
+  needs: []
+  gives:
+  - files.list.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: files
+    method: GET
+- id: files.move.input.folder
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: files:move
+  label: folder
+  says: The folder.
+  feeds: files.move.run
+- id: files.move.input.names
+  plug: input
+  shape: list
+  shape_basis: type
+  type: array
+  required: true
+  default: null
+  source: files:move
+  label: names
+  says: The names.
+  feeds: files.move.run
+- id: files.move.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: files:move
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: files.move.run
+- id: files.move.run
+  plug: action
+  shape: trigger
+  source: files:move
+  group: files
+  label: Move
+  says: Move
+  kind: action
+  runs: files move
+  needs:
+  - files.move.input.names
+  - files.move.input.folder
+  gives:
+  - files.move.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: files/{names[]}:move
+    method: POST
+- id: files.rename.input.file
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: files:rename
+  label: file
+  says: The file.
+  feeds: files.rename.run
+- id: files.rename.input.to
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: files:rename
+  label: to
+  says: The to.
+  feeds: files.rename.run
+- id: files.rename.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: files:rename
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: files.rename.run
+- id: files.rename.run
+  plug: action
+  shape: trigger
+  source: files:rename
+  group: files
+  label: Rename
+  says: Rename
+  kind: action
+  runs: files rename
+  needs:
+  - files.rename.input.file
+  - files.rename.input.to
+  gives:
+  - files.rename.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: files/{file}:rename
+    method: POST

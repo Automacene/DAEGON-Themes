@@ -1,0 +1,127 @@
+# Test backend 'tags_only' (made up): A list whose items cannot be opened: items only. Same format as the real plug list.
+plug_list_version: 1
+app: daegon
+sources:
+  note: made-up test backend
+counts:
+  input: 3
+  readout: 3
+  action: 3
+plugs:
+- id: tags.add.input.name
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: tags:add
+  label: name
+  says: The name.
+  feeds: tags.add.run
+- id: tags.add.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: tags:add
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: tags.add.run
+- id: tags.add.run
+  plug: action
+  shape: trigger
+  source: tags:add
+  group: tags
+  label: Add
+  says: Add
+  kind: action
+  runs: tags add
+  needs:
+  - tags.add.input.name
+  gives:
+  - tags.add.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: tags
+    method: POST
+- id: tags.list.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: tags:list
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: tags.list.run
+- id: tags.list.run
+  plug: action
+  shape: trigger
+  source: tags:list
+  group: tags
+  label: List
+  says: List
+  kind: read
+  runs: tags list
+  needs: []
+  gives:
+  - tags.list.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: tags
+    method: GET
+- id: tags.merge.input.into
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: false
+  default: null
+  source: tags:merge
+  label: into
+  says: The into.
+  feeds: tags.merge.run
+- id: tags.merge.input.names
+  plug: input
+  shape: list
+  shape_basis: type
+  type: array
+  required: true
+  default: null
+  source: tags:merge
+  label: names
+  says: The names.
+  feeds: tags.merge.run
+- id: tags.merge.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: tags:merge
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: tags.merge.run
+- id: tags.merge.run
+  plug: action
+  shape: trigger
+  source: tags:merge
+  group: tags
+  label: Merge
+  says: Merge
+  kind: action
+  runs: tags merge
+  needs:
+  - tags.merge.input.names
+  - tags.merge.input.into
+  gives:
+  - tags.merge.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: tags/{names[]}:merge
+    method: POST

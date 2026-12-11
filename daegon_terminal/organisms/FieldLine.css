@@ -1,0 +1,6 @@
+/* FieldLine (molecule): a field's value line: the value left, what opens it (pick from, choices) at the right end. Used by input.choice, input.state, input.pick. Only token variables (atoms/*.css). The one place this piece's look is written. Approved by the designer 2026-12-10 (mockup/pieces). */
+.field-line { display: flex; gap: var(--space-md); align-items: baseline; min-width: 0; }
+.field-value { color: var(--color-text-strong); }
+.field-value.is-empty { color: var(--color-text-dim); }
+.opens { margin-left: auto; white-space: nowrap; color: var(--color-text-dim); }
+.is-selected .opens { color: var(--color-text-strong); }

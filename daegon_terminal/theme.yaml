@@ -7,6 +7,9 @@ version: 0.1.0
 description: 'DAEGON Control as a centered terminal menu: white text on near-black, an arrow then text for the selected line, outline buttons that fill when selected, intentional white space.'
 made: 2026-12-10, from the approved mockup v2 (mockup/)
 atoms: atoms/main.css
+# Each component says what it is built from (uses): a molecule from atoms only (no uses), an organism from smaller
+# components. tests/suites/levels.mjs holds the CSS to it (the designer, 2026-12-10: molecules are clusters of atoms;
+# organisms contain atoms and molecules).
 molecules:
   Text:
     style: molecules/Text.css
@@ -16,15 +19,8 @@ molecules:
     style: molecules/Mark.css
   Rule:
     style: molecules/Rule.css
-  Field:
-    style: molecules/Field.css
   Key:
     style: molecules/Key.css
-  Button:
-    script: molecules/Button.ts
-    style: molecules/Button.css
-  FieldLine:
-    style: molecules/FieldLine.css
   Required:
     style: molecules/Required.css
   Default:
@@ -35,71 +31,105 @@ molecules:
     style: molecules/Toggle.css
   FieldKind:
     style: molecules/FieldKind.css
-  More:
-    style: molecules/More.css
   Values:
     style: molecules/Values.css
   Locked:
     style: molecules/Locked.css
   Scrollbar:
     style: molecules/Scrollbar.css
+  PathPart:
+    style: molecules/PathPart.css
+  LogLine:
+    style: molecules/LogLine.css
+  Says:
+    style: molecules/Says.css
+  ValueList:
+    style: molecules/ValueList.css
+  Secret:
+    style: molecules/Secret.css
 organisms:
+  Button:
+    script: organisms/Button.ts
+    style: organisms/Button.css
+    uses: [Mark]
+  Field:
+    style: organisms/Field.css
+    uses: [Caret, Required, FieldLine]
+  FieldLine:
+    style: organisms/FieldLine.css
+    uses: [Default, FieldKind, Limits, Toggle]
+  More:
+    style: organisms/More.css
+    uses: [Mark]
   MenuRow:
     style: organisms/MenuRow.css
-  PathPart:
-    style: organisms/PathPart.css
+    uses: [Caret, Mark, Locked]
   Fact:
     style: organisms/Fact.css
-  LogLine:
-    style: organisms/LogLine.css
+    uses: [Values]
   KeyHint:
     style: organisms/KeyHint.css
+    uses: [Key]
   Head:
     style: organisms/Head.css
+    uses: [Text]
   Path:
     style: organisms/Path.css
+    uses: [PathPart]
   Menu:
     style: organisms/Menu.css
+    uses: [MenuRow]
   Facts:
     style: organisms/Facts.css
+    uses: [Fact, Mark]
   LogLines:
     style: organisms/LogLines.css
-  Says:
-    style: organisms/Says.css
+    uses: [LogLine]
   Fields:
     style: organisms/Fields.css
+    uses: [Field]
   Actions:
     style: organisms/Actions.css
+    uses: [Button]
   Reply:
     style: organisms/Reply.css
+    uses: [Mark]
   Keys:
     style: organisms/Keys.css
+    uses: [KeyHint]
   Form:
     style: organisms/Form.css
+    uses: [Fields, Actions, More]
   MultiValue:
     style: organisms/MultiValue.css
-  ValueList:
-    style: organisms/ValueList.css
+    uses: [Caret, Mark]
   Table:
     style: organisms/Table.css
+    uses: [Caret, Mark, Locked]
   Logs:
     style: organisms/Logs.css
+    uses: [Mark]
   Checks:
     style: organisms/Checks.css
+    uses: [Mark]
   Status:
     style: organisms/Status.css
+    uses: [Mark]
   Done:
     style: organisms/Done.css
+    uses: [Mark]
   Settings:
     style: organisms/Settings.css
-  Secret:
-    style: organisms/Secret.css
+    uses: [Caret]
   Working:
     style: organisms/Working.css
+    uses: [Mark]
   Error:
     style: organisms/Error.css
+    uses: [Mark]
   Offline:
     style: organisms/Offline.css
+    uses: [Mark]
 templates:
   terminal:
     markup: templates/terminal/layout.html
@@ -144,17 +174,17 @@ marks:
   'yes': '● '
   'no': '○ '
 provides:
-  # Which required piece (AGENT_TOOLS/check/required_components.json) this theme has, and where: a molecule, an
+  # Which required piece (build/check/required_components.yaml) this theme has, and where: a molecule, an
   # organism, a template or a theme setting. Check fails the theme for every required piece missing here.
   menu.row: organisms/MenuRow
   path: organisms/Path
   keys: organisms/Keys
   reply: organisms/Reply
-  says: organisms/Says
-  button: molecules/Button
-  button.danger: molecules/Button (danger)
+  says: molecules/Says
+  button: organisms/Button
+  button.danger: organisms/Button (danger)
   confirm: danger.confirm second_press
-  input.text: molecules/Field
+  input.text: organisms/Field
   value.item: organisms/Facts
   value.state: marks.state
   value.empty: marks.empty_value
@@ -163,28 +193,28 @@ provides:
   locked: molecules/Locked
   input.number: molecules/Limits
   input.yes_no: molecules/Toggle
-  input.choice: molecules/FieldLine (opens one level down)
+  input.choice: organisms/FieldLine (opens one level down)
   input.list: organisms/MultiValue
   input.item: organisms/MultiValue (key = value)
   input.address: molecules/FieldKind
-  input.state: molecules/FieldLine + marks.state
+  input.state: organisms/FieldLine + marks.state
   input.required: molecules/Required
   input.default: molecules/Default
-  input.pick: molecules/FieldLine (pick from a list, one level down)
+  input.pick: organisms/FieldLine (pick from a list, one level down)
   form: organisms/Form
-  form.more: molecules/More
+  form.more: organisms/More
   value.text: molecules/Values
   value.number: molecules/Values
   value.yes_no: molecules/Values + marks.yes/no
   value.address: molecules/Values
-  value.list: organisms/ValueList
+  value.list: molecules/ValueList
   view.done: organisms/Done
   view.table: organisms/Table
   view.logs: organisms/Logs
   view.check: organisms/Checks
   view.settings: organisms/Settings
   view.status: organisms/Status
-  view.secret: organisms/Secret
+  view.secret: molecules/Secret
   error: organisms/Error
   not_connected: organisms/Offline
   scrollbar: molecules/Scrollbar

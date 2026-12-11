@@ -1,2 +1,0 @@
-/* Says (organism): one line about what this screen does. Only token variables (atoms/*.css). The one place this piece's look is written. */
-.says { margin: 0 0 0 var(--size-caret); color: var(--color-text-muted); }

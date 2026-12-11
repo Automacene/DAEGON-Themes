@@ -1,0 +1,18 @@
+/* daegon_plain layout "page" (a test theme): where the regions sit. Only token variables. */
+html, body { height: 100%; margin: 0; background: var(--color-ground); }
+* { box-sizing: border-box; }
+/* Two columns: the detail panel on the left at a fixed width, the view beside it at a fixed width; the head, the path,
+   the reply and the key hints run across both. */
+.page-screen { height: var(--size-screen); display: grid; justify-content: center; column-gap: var(--space-xl);
+  grid-template-columns: var(--size-detail) var(--size-column);
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "head head" "path path" "detail view" "reply reply" "keys keys";
+  padding: var(--space-lg); background: var(--color-ground); }
+.page-head { grid-area: head; }
+.page-path { grid-area: path; }
+.page-reply { grid-area: reply; }
+.page-keys { grid-area: keys; justify-content: flex-start; }
+.page-view { grid-area: view; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-breath);
+  scrollbar-gutter: stable; padding-right: var(--space-sm); }
+.page-detail { grid-area: detail; min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column;
+  gap: var(--space-breath); border-right: var(--size-outline) solid var(--color-line); padding-right: var(--space-breath); }

@@ -1,0 +1,34 @@
+{
+  "path": "services/error_logging/status",
+  "status": 200,
+  "body": [
+    {
+      "service": "error_logging",
+      "container": "error_logging",
+      "host": "xxxxxxxxxxxx",
+      "layer": "encoding",
+      "core": true,
+      "state": "listening",
+      "lastSeenSeconds": 9,
+      "startedAt": "xxxxxxxxxx",
+      "topics": [
+        "xxxxxxxxxx",
+        "xxxxxxxxxx",
+        "xxxxxxxxxx"
+      ],
+      "schemas": [
+        "xxxxxxxxxx",
+        "xxxxxxxxxx",
+        "xxxxxxxxxx"
+      ],
+      "skills": [],
+      "inflight": [],
+      "parked": 0,
+      "machine": "xxxxxxxxxxxxxxxx",
+      "machineName": "xxxxxxxxxx",
+      "machineMismatch": false,
+      "machineReported": "xxxxxxxxxxxxxxxx",
+      "machineObserved": null
+    }
+  ]
+}

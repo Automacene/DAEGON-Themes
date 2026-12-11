@@ -1,0 +1,24 @@
+{
+  "path": "images",
+  "status": 200,
+  "body": [
+    {
+      "image": "daegon_services:latest",
+      "id": "xxxxxxxxxxxx",
+      "size": "xxxxxx",
+      "created": "xxxxxxxxxx"
+    },
+    {
+      "image": "g2i-saviour-r1:latest",
+      "id": "xxxxxxxxxxxx",
+      "size": "xxxxx",
+      "created": "xxxxxxxxxx"
+    },
+    {
+      "image": "g2i-piotr-r2:latest",
+      "id": "xxxxxxxxxxxx",
+      "size": "xxxxxx",
+      "created": "xxxxxxxxxx"
+    }
+  ]
+}

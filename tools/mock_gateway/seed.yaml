@@ -1,0 +1,407 @@
+# The mock gateway's starting data (made up, never real secrets). Each top-level key is a top-level word of the
+# gateway's tree of things; each list holds that word's items as the real command returns them. Services and
+# workflows are not listed here: the mock takes them from the real spec and workflow files, so their names are real.
+# Any tree word not here gets three made-up items (<word>-1 .. 3), so the mock answers for any backend.
+# Shapes follow the REAL gateway's answers (recorded and scrubbed in tests/fixtures/gateway/real/); the contract suite
+# (tests/suites/contract.mjs) fails when a key, a type or list-versus-record drifts. Special keys, not tree words:
+#   core_services  real service names the spec files do not list (answered as services)
+#   log_lines      what services/<name>/logs says
+#   reads          fixed paths answered as written (a string value answers the same as that other path)
+#   details        one item read of a tree word that answers a record built from a template (registry/<id*>, images/<image*>)
+
+machines:
+- id: xxxxxxxxxxxxxxxx
+  name: machine-a
+  hostname: machine-a
+  gateway: gateway_xxxxxxxxxxxxxxxx
+  online: true
+  lastSeenSeconds: 4
+  gatewayStartedAt: '2026-12-05T07:30:31Z'
+  thisMachine: true
+  facts:
+    id: xxxxxxxxxxxxxxxx
+    os: linux
+    arch: amd64
+    cpus: 16
+    gpus:
+    - name: Example GPU 12GB
+      memory: 12820938752
+      memory_used: 9586081792
+      utilization: 7
+    load:
+    - 1.2
+    - 1.1
+    - 0.9
+    name: machine-a
+    disks:
+    - fs: ext4
+      free: 128979496960
+      mount: /
+      total: 486777282560
+      source: /dev/disk-a
+      removable: false
+    kernel: 6.0.0-example
+    memory:
+      total: 33594093568
+      available: 13639774208
+    runtime:
+      os: linux
+      cpus: 16
+      name: docker
+      memory: 33594093568
+      version: 27.5.1
+      available: true
+      containers_running: 17
+    hostname: machine-a
+    networks:
+    - name: dg-daegon
+      addresses:
+      - 10.0.0.0/24
+    packages: []
+    cpu_model: Example CPU
+    uptime_seconds: 430447
+  containers:
+  - id: xxxxxxxxxxxx
+    name: error_logging
+    image: daegon:latest
+    state: running
+    status: Up 2 hours
+    machine: null
+    service: null
+    nuclio_function: null
+  services:
+  - service: error_logging
+    host: xxxxxxxxxxxx
+    state: listening
+    lastSeenSeconds: 4
+    mismatch: false
+    reported: xxxxxxxxxxxxxxxx
+    observed: null
+- id: yyyyyyyyyyyyyyyy
+  name: workshop-pi
+  hostname: workshop-pi
+  gateway: gateway_yyyyyyyyyyyyyyyy
+  online: false
+  lastSeenSeconds: 78720
+  gatewayStartedAt: '2026-12-05T07:30:31Z'
+  thisMachine: false
+  facts:
+    id: yyyyyyyyyyyyyyyy
+    os: linux
+    arch: amd64
+    cpus: 16
+    gpus:
+    - name: Example GPU 12GB
+      memory: 12820938752
+      memory_used: 9586081792
+      utilization: 7
+    load:
+    - 1.2
+    - 1.1
+    - 0.9
+    name: workshop-pi
+    disks:
+    - fs: ext4
+      free: 128979496960
+      mount: /
+      total: 486777282560
+      source: /dev/disk-a
+      removable: false
+    kernel: 6.0.0-example
+    memory:
+      total: 33594093568
+      available: 13639774208
+    runtime:
+      os: linux
+      cpus: 16
+      name: docker
+      memory: 33594093568
+      version: 27.5.1
+      available: true
+      containers_running: 17
+    hostname: workshop-pi
+    networks:
+    - name: dg-daegon
+      addresses:
+      - 10.0.0.0/24
+    packages: []
+    cpu_model: Example CPU
+    uptime_seconds: 430447
+  containers:
+  - id: xxxxxxxxxxxx
+    name: error_logging
+    image: daegon:latest
+    state: running
+    status: Up 2 hours
+    machine: null
+    service: null
+    nuclio_function: null
+  services:
+  - service: error_logging
+    host: xxxxxxxxxxxx
+    state: listening
+    lastSeenSeconds: 4
+    mismatch: false
+    reported: xxxxxxxxxxxxxxxx
+    observed: null
+networks:
+- name: home
+  role: hub
+  range: 10.0.0.0/24
+  address: 10.0.0.1
+  hubPublicKey: null
+  endpoint: 10.0.0.5
+  port: 51820
+  members:
+  - name: machine-a
+    publicKey: xxxxxxxx
+    address: 10.0.0.1
+    heard: null
+  interface: wg-daegon
+  up: true
+functions: []
+images:
+- image: daegon:latest
+  id: xxxxxxxxxxxx
+  size: 1.2GB
+  created: 45 hours ago
+- image: daegon_services:latest
+  id: xxxxxxxxxxxx
+  size: 860MB
+  created: 45 hours ago
+packages: []
+registry:
+- kind: service
+  name: daegon/notes_core
+  version: 1.0.0
+  description: Made-up notes service
+  skills:
+  - 1704
+  listed: '2026-12-01T01:04:47Z'
+- kind: workflow
+  name: daegon/workflows/add_note
+  version: 1.0.0
+  description: Made-up add-note workflow
+  skills:
+  - 1704
+  listed: '2026-12-01T01:04:47Z'
+secrets:
+- name: OPENWEATHER_KEY
+  version: 1
+  changed: '2026-12-04T00:11:24Z'
+  readers:
+  - geo_route
+- name: GITHUB_TOKEN
+  version: 2
+  changed: '2026-12-05T10:00:00Z'
+  readers: []
+settings:
+- file: daegon.env
+  key: BOOTSTRAP_SERVERS
+  value: broker:9092
+  sensitive: false
+  secret: null
+  looksSensitive: false
+- file: daegon.env
+  key: CACHE_PASSWORD
+  value: x
+  sensitive: true
+  secret: null
+  looksSensitive: true
+calls: []
+errors:
+- id: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+  time: 12-09 06:29:04
+  source: geo_route
+  category: upstream
+  message: 'schema registry: Connection refused'
+  trace: at example (made-up)
+  requester: route_weather
+  correlation: req-4f2a
+  call: req-4f2a
+operations: []
+deployments:
+- name: default
+  current: true
+stack:
+  local: true
+  down: false
+  connected: null
+  reads: this machine's stack
+topics:
+- notes.add.request
+- notes.add.reply
+core_services:
+- error_logging
+log_lines:
+- Listening for messages...
+- handled a request
+- heartbeat
+reads:
+  audit:
+    path: audit.jsonl
+    verification:
+      intact: true
+      entries: 3
+      brokenAt: null
+      reason: null
+    entries:
+    - seq: 1
+      ts: '2026-12-10T09:41:02Z'
+      operator: operator
+      kind: action
+      actionId: act-1
+      action:
+        command: up
+        path: stack:up
+        do: up
+        fields: {}
+      ok: true
+      detail: done
+      gateway:
+        mode: local
+        pid: 1234
+        machine: xxxxxxxxxxxxxxxx
+        version: 0.4.2
+      prev: xxxxxxxx
+      hash: xxxxxxxx
+  versions:
+    versions:
+    - id: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+      short: xxxxxxxxxx
+      time: 1765000000
+      who: operator
+      what: deployed notes_core
+    refs:
+      deployments: []
+      handEdits:
+      - branch: main
+        version: xxxxxxxxxx
+      deployed: []
+    status:
+      machine: machine-a
+      deployed: null
+      deployment: null
+      head: xxxxxxxxxx
+      differs: []
+  functions/available:
+    source: Example/FunctionalSkills/main
+    online: true
+    unreachable: null
+    skills:
+    - function: builtins/clock
+      title: Clock
+      version: main
+      description: Made-up clock function
+      inputs:
+      - timezone
+      output:
+      - time
+      ref: main
+      at: '2026-12-01'
+      differs: false
+      deployed: false
+  machines/self/containers:
+  - name: error_logging
+    state: running
+    status: Up 2 hours
+    image: daegon:latest
+    id: xxxxxxxxxxxx
+    machine: xxxxxxxxxxxxxxxx
+    machineName: machine-a
+  machines/self/network:
+    runsStack: true
+    usesStack: null
+    stackAddress: 10.0.0.5
+    registry: 10.0.0.5:5000
+    publish: all
+    exposure:
+      allInterfaces: true
+      addressIsPublic: false
+      vpnAddress: 10.0.0.1
+      remote:
+      - name: gateway
+        port: 47820
+      local:
+      - name: registry
+        port: 5000
+      warning: Ports are open on every interface
+      note: null
+  machines/self/network/status: machines/self/network
+  machines/self/network/settings:
+    DAEGON_STACK_ADDRESS: ''
+    DAEGON_PUBLISH: all
+  machines/self/store:
+  - kind: functional_skill
+    name: builtins/data
+    version: main
+    source: Example/FunctionalSkills
+    fetched: '2026-12-04T00:11:24Z'
+    files: 3
+    location: store/builtins/data
+    size: 4096
+  raw/found:
+    found:
+    - name: ollama
+      detectable: true
+      found: false
+      port: 11434
+      answers: []
+      loopbackOnly: false
+      version: null
+      bind: none
+      reach:
+        address: 10.0.0.5
+        port: 11434
+    relays: {}
+  registry/ops:
+  - id: daegon/notes_core.add_note
+    name: daegon/notes_core/add_note
+    version: 1.0.0
+    description: Made-up operation
+    service: notes_core
+    topic: notes.add.request
+    reply: notes.add.reply
+    timeout: 30s
+    skills:
+    - 1704
+    created: '2026-12-01'
+    running: []
+  registry/services:
+  - name: daegon/notes_core
+    service: notes_core
+    version: 1.0.0
+    description: Made-up notes service
+    skills:
+    - 1704
+    settings: {}
+    operations: 1
+    running: true
+    committed: '2026-12-01'
+  settings/sensitive:
+  - file: daegon.env
+    key: CACHE_PASSWORD
+    sensitive: true
+    secret: null
+    looksSensitive: true
+  stack/status: stack
+details:
+  registry:
+    annotations:
+      daegon.kind: service
+      daegon.service: notes_core
+    authors:
+    - daegon
+    created_at: '2026-12-01T01:04:47Z'
+    description: Made-up notes service
+    locators: []
+    name: notes_core
+    schema_version: 1.0.0
+    skills:
+    - id: 1704
+    version: 1.0.0
+  images:
+    image: daegon:latest
+    here: true
+    inRegistry: true
+    registry: 10.0.0.5:5000

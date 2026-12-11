@@ -4,7 +4,22 @@
   color: var(--color-text-muted); cursor: pointer; transition: color var(--duration-fast) var(--ease-standard);
 }
 .row-meta { color: var(--color-text-dim); font-size: var(--type-size-small); }
+.row.is-locked { color: var(--color-text-dim); cursor: default; }   /* a row that cannot be chosen now (Locked says why) */
 .row.is-selected { color: var(--color-text-strong); }
-.row.is-selected .caret { visibility: visible; }
 .row.is-selected .row-meta { color: var(--color-text-muted); }
 .row-gap { height: var(--space-md); }
+/* A screen opening: its rows rise in one after another (the builder marks the view is-entering for that moment only,
+   so moving the selection never replays it). Rows after the twelfth arrive with the twelfth. */
+.is-entering .row { animation: rise-in var(--duration-medium) var(--ease-enter) both; }
+.is-entering .row:nth-child(2) { animation-delay: calc(var(--duration-stagger) * 1); }
+.is-entering .row:nth-child(3) { animation-delay: calc(var(--duration-stagger) * 2); }
+.is-entering .row:nth-child(4) { animation-delay: calc(var(--duration-stagger) * 3); }
+.is-entering .row:nth-child(5) { animation-delay: calc(var(--duration-stagger) * 4); }
+.is-entering .row:nth-child(6) { animation-delay: calc(var(--duration-stagger) * 5); }
+.is-entering .row:nth-child(7) { animation-delay: calc(var(--duration-stagger) * 6); }
+.is-entering .row:nth-child(8) { animation-delay: calc(var(--duration-stagger) * 7); }
+.is-entering .row:nth-child(9) { animation-delay: calc(var(--duration-stagger) * 8); }
+.is-entering .row:nth-child(10) { animation-delay: calc(var(--duration-stagger) * 9); }
+.is-entering .row:nth-child(11) { animation-delay: calc(var(--duration-stagger) * 10); }
+.is-entering .row:nth-child(12) { animation-delay: calc(var(--duration-stagger) * 11); }
+.is-entering .row:nth-child(n+13) { animation-delay: calc(var(--duration-stagger) * 11); }

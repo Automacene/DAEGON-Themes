@@ -1,3 +1,2 @@
 /* Locked (molecule): a row that cannot be used now, dim, with why in words. Only token variables (atoms/*.css). The one place this piece's look is written. Approved by the designer 2026-12-10 (mockup/pieces). */
-.row.is-locked, .table-row.is-locked { color: var(--color-text-dim); cursor: default; }
 .locked-why { color: var(--color-text-dim); font-size: var(--type-size-small); text-align: right; }

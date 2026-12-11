@@ -1,0 +1,44 @@
+/* FROZEN: the reference of mockup v2 as the designer approved it (its own older names). The theme's real values
+   live in this theme's atoms/ folder; change those, never this file. */
+/* daegon_terminal tokens: every value the look is made of. The kit reads only these, so changing one here changes
+   every screen. Mockup v2, 2026-12-10, from the designer: a centered terminal menu for DAEGON Control, white text (no green)
+   on a darker background, an arrow then text for the selected line, simple styling, intentional white space. */
+:root {
+  /* colour */
+  --ground: #0b0b0c;          /* near-black behind everything */
+  --text: #e9e9e6;            /* white, slightly warm */
+  --text-strong: #ffffff;     /* the selected line, titles */
+  --text-muted: #8a8a86;      /* lines not selected, labels */
+  --text-dim: #4f4f4c;        /* hints, rules, numbers */
+  --line: #2a2a29;            /* the thin rules under the header and above the keys */
+  --fill: #e9e9e6;            /* a button filled on hover or selection */
+  --on-fill: #0b0b0c;         /* words on a fill */
+  --trouble: #e9e9e6;         /* trouble is told by its mark and word, not by colour (The designer is colour blind) */
+
+  /* type */
+  --font: "JetBrains Mono", "IBM Plex Mono", "Cascadia Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+  --size-small: 12px;
+  --size-body: 15px;
+  --size-title: 15px;
+  --tracking-title: 0.24em;
+  --tracking-label: 0.12em;
+  --line-height: 1.75;
+
+  /* space: the large steps are the intentional white space */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-xxl: 72px;
+
+  /* size and shape */
+  --column: 680px;            /* the centered terminal column */
+  --caret-width: 3ch;         /* room for the arrow before each line */
+  --control-height: 32px;
+  --outline: 1px;
+
+  /* motion */
+  --motion: 90ms;
+  --ease: ease-out;
+}

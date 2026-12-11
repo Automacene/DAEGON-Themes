@@ -1,0 +1,161 @@
+{
+  "path": "machines/xxxxxxxxxxxxxxxx",
+  "status": 200,
+  "body": {
+    "id": "xxxxxxxxxxxxxxxx",
+    "name": "machine-a",
+    "hostname": "xxxxxxxxxx",
+    "gateway": "xxxxxxxxxx",
+    "online": false,
+    "lastSeenSeconds": 78904,
+    "gatewayStartedAt": "xxxxxxxxxx",
+    "thisMachine": true,
+    "facts": {
+      "id": "xxxxxxxxxxxxxxxx",
+      "os": "xxxxxxxxxx",
+      "arch": "xxxxxx",
+      "cpus": 16,
+      "gpus": [
+        {
+          "name": "xxxxxxxxxx",
+          "memory": 12820938752,
+          "memory_used": 9586081792,
+          "utilization": 7
+        }
+      ],
+      "load": [
+        6.76,
+        6.16,
+        6.38
+      ],
+      "name": "machine-a",
+      "disks": [
+        {
+          "fs": "xxxx",
+          "free": 128979496960,
+          "mount": "x",
+          "total": 486777282560,
+          "source": "xxxxxxxxxx",
+          "removable": false
+        },
+        {
+          "fs": "xxxx",
+          "free": 1263362048,
+          "mount": "xxxxx",
+          "total": 1725022208,
+          "source": "xxxxxxxxxx",
+          "removable": false
+        },
+        {
+          "fs": "xxxxxxx",
+          "free": 3050910007296,
+          "mount": "xxxxxxxxxx",
+          "total": 4000768323584,
+          "source": "xxxxxxxxx",
+          "removable": false
+        }
+      ],
+      "kernel": "xxxxxxxxxx",
+      "memory": {
+        "total": 33594093568,
+        "available": 13639774208
+      },
+      "runtime": {
+        "os": "xxxxxxxxxx",
+        "cpus": 16,
+        "name": "docker",
+        "memory": 33594093568,
+        "version": "27.5.1",
+        "available": true,
+        "containers_running": 17
+      },
+      "hostname": "xxxxxxxxxx",
+      "networks": [
+        {
+          "name": "br-xxxxxxxxxxxx",
+          "addresses": [
+            "10.0.0.0/24",
+            "xxxxxxxxxx"
+          ]
+        },
+        {
+          "name": "br-xxxxxxxxxxxx",
+          "addresses": [
+            "10.0.0.0/24",
+            "xxxxxxxxxx"
+          ]
+        },
+        {
+          "name": "dg-daegon",
+          "addresses": [
+            "10.0.0.0/24"
+          ]
+        }
+      ],
+      "packages": [],
+      "cpu_model": "xxxxxxxxxx",
+      "uptime_seconds": 430447
+    },
+    "containers": [
+      {
+        "id": "xxxxxxxxxxxx",
+        "name": "suspicious_visvesvaraya",
+        "image": "daegon:latest",
+        "state": "running",
+        "status": "xxxxxxxxxx",
+        "machine": null,
+        "service": null,
+        "nuclio_function": null
+      },
+      {
+        "id": "xxxxxxxxxxxx",
+        "name": "nuclio-local-storage-reader",
+        "image": "alpine:3.23",
+        "state": "running",
+        "status": "xxxxxxxxxx",
+        "machine": null,
+        "service": null,
+        "nuclio_function": null
+      },
+      {
+        "id": "xxxxxxxxxxxx",
+        "name": "nuclio-nuclio-route_weather_moto",
+        "image": "xxxxxxxxxxxx",
+        "state": "running",
+        "status": "xxxxxxxxxx",
+        "machine": "xxxxxxxxxxxxxxxx",
+        "service": null,
+        "nuclio_function": "xxxxxxxxxx"
+      }
+    ],
+    "services": [
+      {
+        "service": "error_logging",
+        "host": "xxxxxxxxxxxx",
+        "state": "listening",
+        "lastSeenSeconds": 9,
+        "mismatch": false,
+        "reported": "xxxxxxxxxxxxxxxx",
+        "observed": null
+      },
+      {
+        "service": "monitor",
+        "host": "xxxxxxxxxxxx",
+        "state": "listening",
+        "lastSeenSeconds": 9,
+        "mismatch": false,
+        "reported": "xxxxxxxxxxxxxxxx",
+        "observed": null
+      },
+      {
+        "service": "moto_address_suggest",
+        "host": "xxxxxxxxxxxx",
+        "state": "listening",
+        "lastSeenSeconds": 5,
+        "mismatch": false,
+        "reported": "xxxxxxxxxxxxxxxx",
+        "observed": null
+      }
+    ]
+  }
+}

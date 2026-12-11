@@ -1,0 +1,36 @@
+{
+  "path": "machines/self/store",
+  "status": 200,
+  "body": [
+    {
+      "kind": "functional_skill",
+      "name": "builtins/data",
+      "version": "main",
+      "source": "Automacene/FunctionalSkills/main",
+      "fetched": "xxxxxxxxxx",
+      "files": 2,
+      "location": "xxxxxxxxxx",
+      "size": 21057
+    },
+    {
+      "kind": "functional_skill",
+      "name": "builtins/stack",
+      "version": "main",
+      "source": "Automacene/FunctionalSkills/main",
+      "fetched": "xxxxxxxxxx",
+      "files": 2,
+      "location": "xxxxxxxxxx",
+      "size": 10748
+    },
+    {
+      "kind": "functional_skill",
+      "name": "builtins/text",
+      "version": "main",
+      "source": "Automacene/FunctionalSkills/main",
+      "fetched": "xxxxxxxxxx",
+      "files": 2,
+      "location": "xxxxxxxxxx",
+      "size": 12984
+    }
+  ]
+}

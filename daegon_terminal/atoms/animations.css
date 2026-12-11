@@ -1,4 +1,4 @@
-/* daegon_terminal atoms: the animation types. Each is only a movement (@keyframes), with no time or curve in it;
+/* daegon_terminal atoms: the animation types. Each is only a movement (@keyframes), with no time or curve in it (reduced motion sets the durations, in durations.css);
    a molecule or organism picks a type, a duration and an easing, so each of the three changes in one place. */
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
@@ -6,6 +6,3 @@
 @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 1; } }
 
 /* Reduced motion: every duration becomes instant, so every animation built from these atoms stops at once. */
-@media (prefers-reduced-motion: reduce) {
-  :root { --duration-fast: 0ms; --duration-medium: 0ms; --duration-slow: 0ms; --duration-stagger: 0ms; --duration-blink: 0ms; }
-}

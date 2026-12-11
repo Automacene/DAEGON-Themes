@@ -27,6 +27,3 @@ html, body { height: 100%; margin: 0; background: var(--color-ground); }
 .frame-left { border-right: var(--size-outline) solid var(--color-line); padding-right: var(--space-breath); }
 .frame-right { border-left: var(--size-outline) solid var(--color-line); padding-left: var(--space-breath); }
 .frame-side:empty { border-color: transparent; }
-/* In a narrow panel each fact's name sits above its value, so values keep their own full line. */
-.frame-side .facts { grid-template-columns: minmax(0, 1fr); margin-left: 0; }
-.frame-side .fact-value { margin-bottom: var(--space-sm); }

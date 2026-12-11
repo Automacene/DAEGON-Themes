@@ -1,0 +1,15 @@
+/* The pieces sheet's own page layout (mockup chrome, not a theme piece). The pieces themselves now live in the
+   theme's molecules/ and organisms/ files (approved by the designer 2026-12-10) and are linked one by one in index.html. */
+html, body { margin: 0; background: var(--color-ground); }
+* { box-sizing: border-box; }
+.sheet { max-width: var(--size-column); margin: 0 auto; padding: var(--space-xl) var(--space-lg); display: flex; flex-direction: column; gap: var(--space-xl); }
+.sheet-section { display: flex; flex-direction: column; gap: var(--space-breath); }
+.sheet-title { color: var(--color-text-strong); letter-spacing: var(--type-tracking-title); border-bottom: var(--size-outline) solid var(--color-line); padding-bottom: var(--space-sm); }
+.sheet-label { font-size: var(--type-size-small); color: var(--color-text-dim); margin-left: var(--size-caret); }
+.sheet-example { display: flex; flex-direction: column; gap: var(--space-sm); }
+/* the sheet shows a form's parts stacked as the template's view does */
+.form { display: flex; flex-direction: column; gap: var(--space-breath); }
+/* scrollbar examples: a short box for the vertical one, a wide table in a box for the horizontal one */
+.sheet-scroll-v { height: calc(var(--type-size-body) * var(--type-line-height) * 5); overflow-y: auto; border: var(--size-outline) solid var(--color-line); padding: var(--space-sm) 0; }
+.sheet-scroll-h { overflow-x: auto; border: var(--size-outline) solid var(--color-line); padding: var(--space-sm) var(--space-sm) var(--space-md); }
+.sheet-wide { min-width: calc(var(--size-column) * 1.6); }

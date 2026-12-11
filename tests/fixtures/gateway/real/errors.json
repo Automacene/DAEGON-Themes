@@ -1,0 +1,39 @@
+{
+  "path": "errors",
+  "status": 200,
+  "body": [
+    {
+      "id": "xxxxxxxxxx",
+      "time": "xxxxxxxxxx",
+      "source": "sentinel_to_claude",
+      "category": "upstream",
+      "message": "xxxxxxxxxx",
+      "trace": "xxxxxxxxxx",
+      "requester": "xxxxxx",
+      "correlation": "xxxxxxxxxx",
+      "call": "xxxxxxxxxx"
+    },
+    {
+      "id": "xxxxxxxxxx",
+      "time": "xxxxxxxxxx",
+      "source": "sentinel_to_claude",
+      "category": "upstream",
+      "message": "xxxxxxxxxx",
+      "trace": "xxxxxxxxxx",
+      "requester": "xxxxxx",
+      "correlation": "xxxxxxxxxx",
+      "call": "xxxxxxxxxx"
+    },
+    {
+      "id": "xxxxxxxxxx",
+      "time": "xxxxxxxxxx",
+      "source": "sentinel_to_claude",
+      "category": "upstream",
+      "message": "xxxxxxxxxx",
+      "trace": "xxxxxxxxxx",
+      "requester": "xxxxxx",
+      "correlation": "xxxxxxxxxx",
+      "call": "xxxxxxxxxx"
+    }
+  ]
+}

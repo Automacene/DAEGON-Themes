@@ -1,0 +1,9 @@
+/* daegon_plain atoms: this file only imports the atom files (one per kind of value), in this order. Add a new
+   kind as its own small file and import it here; never put values in this file. */
+@import url("colors.css");
+@import url("typography.css");
+@import url("spacing.css");
+@import url("sizes.css");
+@import url("durations.css");
+@import url("easings.css");
+@import url("animations.css");

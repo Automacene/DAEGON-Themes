@@ -1,0 +1,6 @@
+/* Values (molecule): what comes back, one style per kind: value.text (wraps, never cut), value.number (a figure), value.yes_no (a mark and a word), value.address (a path, dotted underline). Only token variables (atoms/*.css). The one place this piece's look is written. Approved by the designer 2026-12-10 (mockup/pieces). */
+.value-text { margin: 0 0 0 var(--size-caret); white-space: pre-wrap; overflow-wrap: anywhere; }
+.value-number { font-variant-numeric: tabular-nums; color: var(--color-text-strong); }
+.value-yes { color: var(--color-text); }
+.value-no { color: var(--color-text-muted); }
+.value-address { color: var(--color-text); overflow-wrap: anywhere; border-bottom: var(--size-outline) dotted var(--color-text-dim); }

@@ -1,0 +1,9 @@
+/* daegon_plain typography. Every value lives in exactly one token file; components read only these variables. */
+:root {
+  --type-font: "Inter", "Noto Sans", "DejaVu Sans", system-ui, sans-serif;
+  --type-size-small: 12px;
+  --type-size-body: 15px;
+  --type-size-title: 18px;
+  --type-tracking-title: 0.02em;
+  --type-line-height: 1.5;
+}

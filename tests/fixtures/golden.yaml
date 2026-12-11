@@ -1,0 +1,7 @@
+# The approved real outputs (tests/suites/backends.mjs). Written by: node tests/suites/backends.mjs --approve
+plug_list:
+  file: build/survey/output/daegon_plugs.yaml
+  sha1: 591687df1b019d0532e822b8aa78e248e45cccea
+blueprint:
+  file: build/blueprint/output/daegon_control.blueprint.yaml
+  sha1: d8433101d3e6f5885f516e20b3f093163a13a7c1

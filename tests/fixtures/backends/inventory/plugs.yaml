@@ -1,0 +1,472 @@
+# Test backend 'inventory' (made up): Inventory: nested lists, item actions, a pick from another list. Same format as the real plug list.
+plug_list_version: 1
+app: daegon
+sources:
+  note: made-up test backend
+counts:
+  input: 16
+  readout: 10
+  action: 10
+plugs:
+- id: inventory.items.discard.input.item
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: inventory:items.discard
+  label: item
+  says: The item.
+  feeds: inventory.items.discard.run
+- id: inventory.items.discard.input.warehouse
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: inventory:items.discard
+  label: warehouse
+  says: The warehouse.
+  feeds: inventory.items.discard.run
+- id: inventory.items.discard.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: inventory:items.discard
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: inventory.items.discard.run
+- id: inventory.items.discard.run
+  plug: action
+  shape: trigger
+  source: inventory:items.discard
+  group: items
+  label: Discard
+  says: Discard
+  kind: action
+  runs: inventory items discard
+  needs:
+  - inventory.items.discard.input.warehouse
+  - inventory.items.discard.input.item
+  gives:
+  - inventory.items.discard.output.result
+  danger: true
+  danger_basis: "catalog: a person confirms it"
+  at:
+  - path: warehouses/{warehouse}/items/{item}
+    method: DELETE
+- id: inventory.items.get.input.item
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: inventory:items.get
+  label: item
+  says: The item.
+  feeds: inventory.items.get.run
+- id: inventory.items.get.input.warehouse
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: inventory:items.get
+  label: warehouse
+  says: The warehouse.
+  feeds: inventory.items.get.run
+- id: inventory.items.get.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: inventory:items.get
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: inventory.items.get.run
+- id: inventory.items.get.run
+  plug: action
+  shape: trigger
+  source: inventory:items.get
+  group: items
+  label: Get
+  says: Get
+  kind: read
+  runs: inventory items get
+  needs:
+  - inventory.items.get.input.warehouse
+  - inventory.items.get.input.item
+  gives:
+  - inventory.items.get.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: warehouses/{warehouse}/items/{item}
+    method: GET
+- id: inventory.items.list.input.warehouse
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: inventory:items.list
+  label: warehouse
+  says: The warehouse.
+  feeds: inventory.items.list.run
+- id: inventory.items.list.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: inventory:items.list
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: inventory.items.list.run
+- id: inventory.items.list.run
+  plug: action
+  shape: trigger
+  source: inventory:items.list
+  group: items
+  label: List
+  says: List
+  kind: read
+  runs: inventory items list
+  needs:
+  - inventory.items.list.input.warehouse
+  gives:
+  - inventory.items.list.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: warehouses/{warehouse}/items
+    method: GET
+- id: inventory.items.reorder.input.item
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: inventory:items.reorder
+  label: item
+  says: The item.
+  feeds: inventory.items.reorder.run
+- id: inventory.items.reorder.input.quantity
+  plug: input
+  shape: number
+  shape_basis: type
+  type: integer
+  required: false
+  default: null
+  source: inventory:items.reorder
+  label: quantity
+  says: The quantity.
+  feeds: inventory.items.reorder.run
+- id: inventory.items.reorder.input.supplier
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: inventory:items.reorder
+  label: supplier
+  says: The supplier.
+  feeds: inventory.items.reorder.run
+- id: inventory.items.reorder.input.warehouse
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: inventory:items.reorder
+  label: warehouse
+  says: The warehouse.
+  feeds: inventory.items.reorder.run
+- id: inventory.items.reorder.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: inventory:items.reorder
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: inventory.items.reorder.run
+- id: inventory.items.reorder.run
+  plug: action
+  shape: trigger
+  source: inventory:items.reorder
+  group: items
+  label: Reorder
+  says: Reorder
+  kind: action
+  runs: inventory items reorder
+  needs:
+  - inventory.items.reorder.input.warehouse
+  - inventory.items.reorder.input.item
+  - inventory.items.reorder.input.supplier
+  - inventory.items.reorder.input.quantity
+  gives:
+  - inventory.items.reorder.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: warehouses/{warehouse}/items/{item}:reorder
+    method: POST
+- id: inventory.items.restock.input.item
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: inventory:items.restock
+  label: item
+  says: The item.
+  feeds: inventory.items.restock.run
+- id: inventory.items.restock.input.quantity
+  plug: input
+  shape: number
+  shape_basis: type
+  type: integer
+  required: true
+  default: null
+  source: inventory:items.restock
+  label: quantity
+  says: The quantity.
+  feeds: inventory.items.restock.run
+- id: inventory.items.restock.input.warehouse
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: inventory:items.restock
+  label: warehouse
+  says: The warehouse.
+  feeds: inventory.items.restock.run
+- id: inventory.items.restock.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: inventory:items.restock
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: inventory.items.restock.run
+- id: inventory.items.restock.run
+  plug: action
+  shape: trigger
+  source: inventory:items.restock
+  group: items
+  label: Restock
+  says: Restock
+  kind: action
+  runs: inventory items restock
+  needs:
+  - inventory.items.restock.input.warehouse
+  - inventory.items.restock.input.item
+  - inventory.items.restock.input.quantity
+  gives:
+  - inventory.items.restock.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: warehouses/{warehouse}/items/{item}:restock
+    method: POST
+- id: inventory.suppliers.get.input.supplier
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: inventory:suppliers.get
+  label: supplier
+  says: The supplier.
+  feeds: inventory.suppliers.get.run
+- id: inventory.suppliers.get.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: inventory:suppliers.get
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: inventory.suppliers.get.run
+- id: inventory.suppliers.get.run
+  plug: action
+  shape: trigger
+  source: inventory:suppliers.get
+  group: suppliers
+  label: Get
+  says: Get
+  kind: read
+  runs: inventory suppliers get
+  needs:
+  - inventory.suppliers.get.input.supplier
+  gives:
+  - inventory.suppliers.get.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: suppliers/{supplier}
+    method: GET
+- id: inventory.suppliers.list.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: inventory:suppliers.list
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: inventory.suppliers.list.run
+- id: inventory.suppliers.list.run
+  plug: action
+  shape: trigger
+  source: inventory:suppliers.list
+  group: suppliers
+  label: List
+  says: List
+  kind: read
+  runs: inventory suppliers list
+  needs: []
+  gives:
+  - inventory.suppliers.list.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: suppliers
+    method: GET
+- id: inventory.warehouses.add.input.city
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: false
+  default: null
+  source: inventory:warehouses.add
+  label: city
+  says: The city.
+  feeds: inventory.warehouses.add.run
+- id: inventory.warehouses.add.input.name
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: inventory:warehouses.add
+  label: name
+  says: The name.
+  feeds: inventory.warehouses.add.run
+- id: inventory.warehouses.add.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: inventory:warehouses.add
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: inventory.warehouses.add.run
+- id: inventory.warehouses.add.run
+  plug: action
+  shape: trigger
+  source: inventory:warehouses.add
+  group: warehouses
+  label: Add
+  says: Add
+  kind: action
+  runs: inventory warehouses add
+  needs:
+  - inventory.warehouses.add.input.name
+  - inventory.warehouses.add.input.city
+  gives:
+  - inventory.warehouses.add.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: warehouses
+    method: POST
+- id: inventory.warehouses.get.input.warehouse
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: inventory:warehouses.get
+  label: warehouse
+  says: The warehouse.
+  feeds: inventory.warehouses.get.run
+- id: inventory.warehouses.get.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: inventory:warehouses.get
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: inventory.warehouses.get.run
+- id: inventory.warehouses.get.run
+  plug: action
+  shape: trigger
+  source: inventory:warehouses.get
+  group: warehouses
+  label: Get
+  says: Get
+  kind: read
+  runs: inventory warehouses get
+  needs:
+  - inventory.warehouses.get.input.warehouse
+  gives:
+  - inventory.warehouses.get.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: warehouses/{warehouse}
+    method: GET
+- id: inventory.warehouses.list.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: inventory:warehouses.list
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: inventory.warehouses.list.run
+- id: inventory.warehouses.list.run
+  plug: action
+  shape: trigger
+  source: inventory:warehouses.list
+  group: warehouses
+  label: List
+  says: List
+  kind: read
+  runs: inventory warehouses list
+  needs: []
+  gives:
+  - inventory.warehouses.list.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: warehouses
+    method: GET

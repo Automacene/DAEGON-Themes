@@ -1,0 +1,268 @@
+# Test backend 'notes' (made up): Notes: a list, add, delete, and a search read with a filter. Same format as the real plug list.
+plug_list_version: 1
+app: daegon
+sources:
+  note: made-up test backend
+counts:
+  input: 8
+  readout: 6
+  action: 6
+plugs:
+- id: notes.add.input.body
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: false
+  default: null
+  source: notes:add
+  label: body
+  says: The body.
+  feeds: notes.add.run
+- id: notes.add.input.title
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: notes:add
+  label: title
+  says: The title.
+  feeds: notes.add.run
+- id: notes.add.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: notes:add
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: notes.add.run
+- id: notes.add.run
+  plug: action
+  shape: trigger
+  source: notes:add
+  group: notes
+  label: Add
+  says: Add
+  kind: action
+  runs: notes add
+  needs:
+  - notes.add.input.title
+  - notes.add.input.body
+  gives:
+  - notes.add.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: notes
+    method: POST
+- id: notes.delete.input.note
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: notes:delete
+  label: note
+  says: The note.
+  feeds: notes.delete.run
+- id: notes.delete.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: notes:delete
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: notes.delete.run
+- id: notes.delete.run
+  plug: action
+  shape: trigger
+  source: notes:delete
+  group: notes
+  label: Delete
+  says: Delete
+  kind: action
+  runs: notes delete
+  needs:
+  - notes.delete.input.note
+  gives:
+  - notes.delete.output.result
+  danger: true
+  danger_basis: "catalog: a person confirms it"
+  at:
+  - path: notes/{note}
+    method: DELETE
+- id: notes.edit.input.note
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: notes:edit
+  label: note
+  says: The note.
+  feeds: notes.edit.run
+- id: notes.edit.input.text
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: notes:edit
+  label: text
+  says: The text.
+  feeds: notes.edit.run
+- id: notes.edit.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: notes:edit
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: notes.edit.run
+- id: notes.edit.run
+  plug: action
+  shape: trigger
+  source: notes:edit
+  group: notes
+  label: Edit
+  says: Edit
+  kind: action
+  runs: notes edit
+  needs:
+  - notes.edit.input.note
+  - notes.edit.input.text
+  gives:
+  - notes.edit.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: notes/{note}
+    method: PUT
+- id: notes.get.input.note
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: notes:get
+  label: note
+  says: The note.
+  feeds: notes.get.run
+- id: notes.get.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: notes:get
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: notes.get.run
+- id: notes.get.run
+  plug: action
+  shape: trigger
+  source: notes:get
+  group: notes
+  label: Get
+  says: Get
+  kind: read
+  runs: notes get
+  needs:
+  - notes.get.input.note
+  gives:
+  - notes.get.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: notes/{note}
+    method: GET
+- id: notes.list.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: notes:list
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: notes.list.run
+- id: notes.list.run
+  plug: action
+  shape: trigger
+  source: notes:list
+  group: notes
+  label: List
+  says: List
+  kind: read
+  runs: notes list
+  needs: []
+  gives:
+  - notes.list.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: notes
+    method: GET
+- id: notes.search.input.limit
+  plug: input
+  shape: number
+  shape_basis: type
+  type: integer
+  required: false
+  default: null
+  source: notes:search
+  label: limit
+  says: The limit.
+  feeds: notes.search.run
+- id: notes.search.input.query
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: notes:search
+  label: query
+  says: The query.
+  feeds: notes.search.run
+- id: notes.search.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: notes:search
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: notes.search.run
+- id: notes.search.run
+  plug: action
+  shape: trigger
+  source: notes:search
+  group: notes
+  label: Search
+  says: Search
+  kind: read
+  runs: notes search
+  needs:
+  - notes.search.input.query
+  - notes.search.input.limit
+  gives:
+  - notes.search.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: notes/search
+    method: GET

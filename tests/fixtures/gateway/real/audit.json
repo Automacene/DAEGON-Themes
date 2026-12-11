@@ -1,0 +1,91 @@
+{
+  "path": "audit",
+  "status": 200,
+  "body": {
+    "path": "xxxxxxxxxx",
+    "verification": {
+      "intact": true,
+      "entries": 446,
+      "brokenAt": null,
+      "reason": null
+    },
+    "entries": [
+      {
+        "seq": 446,
+        "ts": "xxxxxxxxxx",
+        "operator": "xxxxxxxxxx",
+        "kind": "finished",
+        "actionId": "xxxxxxxxxxxxxxxx",
+        "action": {
+          "command": "xx",
+          "path": "xxxxxxxx",
+          "do": "xx",
+          "fields": {}
+        },
+        "ok": true,
+        "detail": "xxxx",
+        "gateway": {
+          "mode": "service",
+          "pid": 19973,
+          "machine": "xxxxxxxxxxxxxxxx",
+          "version": "0.1.0"
+        },
+        "prev": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "hash": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      {
+        "seq": 445,
+        "ts": "xxxxxxxxxx",
+        "operator": "xxxxxxxxxx",
+        "kind": "requested",
+        "actionId": "xxxxxxxxxxxxxxxx",
+        "action": {
+          "command": "xx",
+          "path": "xxxxxxxx",
+          "do": "xx",
+          "fields": {}
+        },
+        "ok": null,
+        "detail": null,
+        "gateway": {
+          "mode": "service",
+          "pid": 19973,
+          "machine": "xxxxxxxxxxxxxxxx",
+          "version": "0.1.0"
+        },
+        "prev": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "hash": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      {
+        "seq": 444,
+        "ts": "xxxxxxxxxx",
+        "operator": "xxxxxxxxxx",
+        "kind": "finished",
+        "actionId": "xxxxxxxxxxxxxxxx",
+        "action": {
+          "command": "xxxxxxxxxx",
+          "path": "xxxxxxxxx",
+          "do": "xxxxxx",
+          "fields": {
+            "refs": [
+              "xxxxxxxxxx",
+              "xxxxxxxxxx",
+              "xxxxxxxxxx"
+            ],
+            "source": "Automacene/FunctionalSkills/main"
+          }
+        },
+        "ok": true,
+        "detail": "xxxxxxxxxx",
+        "gateway": {
+          "mode": "service",
+          "pid": 15962,
+          "machine": "xxxxxxxxxxxxxxxx",
+          "version": "0.1.0"
+        },
+        "prev": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "hash": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    ]
+  }
+}

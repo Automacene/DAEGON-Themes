@@ -1,6 +1,6 @@
 ---
 name: daegon-themes-build-pieces
-description: DAEGON Themes job - build the components a theme still lacks (molecules, organisms, template slots), from Check's list AGENT_TOOLS/check/output/to_build.yaml or the builder's red "missing" marks, then rebuild and run Check until the list is empty. Use when Check reports components to build, the builder marks one missing, or the designer says "build what's missing". Routed by the master control (skill daegon-themes).
+description: DAEGON Themes job - build the components a theme still lacks (molecules, organisms, template slots), from Check's list build/check/output/to_build.yaml or the builder's red "missing" marks, then rebuild and run Check until the list is empty. Use when Check reports components to build, the builder marks one missing, or the designer says "build what's missing". Routed by the master control (skill daegon-themes).
 ---
 
 # Build the missing components (the build, rebuild, check loop)
@@ -8,7 +8,7 @@ description: DAEGON Themes job - build the components a theme still lacks (molec
 The designer, 2026-12-10: when a component does not exist, the system shows it and lists it; that list is sent to the agent,
 the agent builds it, the UI is rebuilt and checked again. This is that loop.
 
-1. Get the list: `npm run check`, then read `AGENT_TOOLS/check/output/to_build.yaml`. Each entry has `id` (the
+1. Get the list: `npm run check`, then read `build/check/output/to_build.yaml`. Each entry has `id` (the
    required component, such as `input.pick` or `slot.detail`), `layer` (atom, molecule, organism, template), `for`
    (what it shows), `needed` (how many screens use it) and `where` (the first five of those screens).
 2. For each one, read skill `atomic-ui` and the master's [theme-format](../daegon-themes/reference/theme-format.md):
@@ -19,7 +19,7 @@ the agent builds it, the UI is rebuilt and checked again. This is that loop.
    - reuse existing components unchanged; breathing room (`--space-breath`) between elements.
 3. Declare it: add the id to `provides` in the theme's `theme.yaml`, naming the file that draws it. A template slot
    goes in `templates/<name>/slots.yaml` and `layout.html`.
-4. After a `.ts` change: `node AGENT_TOOLS/builder/build_components.mjs <theme>`.
+4. After a `.ts` change: `node build/components/build_components.mjs <theme>`.
 5. `npm run check` again. Repeat from step 1 until it says `0 pieces to build` and every test passes.
 6. Show it: skill `daegon-themes-run` (the one preview tab). Zoom in on the new component; check hover and selected
    by computed style.

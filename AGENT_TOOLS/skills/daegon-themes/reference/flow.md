@@ -35,9 +35,9 @@ box; navigation stays in its chain; looks from tokens only.
 - Later, plain app code for apps not declared this way; anything found there is marked "unconfirmed".
 Survey only reads. It never calls a workflow (calling one runs it).
 
-Built 2026-12-10, now raw Node: `AGENT_TOOLS/survey/` (`survey.mjs` runs it; `read_workflows.mjs`, `read_specs.mjs`
+Built 2026-12-10, now raw Node: `build/survey/` (`survey.mjs` runs it; `read_workflows.mjs`, `read_specs.mjs`
 (which asks `python3 -I` to load the Python specs), `read_control_catalog.mjs`, `make_plugs.mjs`, word lists in
-`rules.yaml`). The folders are found by themselves (`AGENT_TOOLS/connect/find_daegon.mjs`). Today: 75 workflows +
+`rules.yaml`). The folders are found by themselves (`tools/connect/find_daegon.mjs`). Today: 75 workflows +
 70 specs + 80 Control commands give 829 plugs, 0 errors. (The first, Python run gave 545 plugs from workflows and
 specs alone.) Deterministic: plugs sorted by id, no time or live state
 inside (whether a workflow is running goes in `report.md` only); two runs gave the same file. Lesson: live state

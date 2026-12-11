@@ -1,0 +1,27 @@
+# What the rules must make for the notes backend: a list of notes with add, an item with edit and delete (danger), and
+# a search read whose leftover inputs are filters.
+about: a list of notes, add, delete (a danger action) and a search read with a filter
+top: [notes]
+screens:
+  notes:
+    kind: list
+    items_from: notes.list.run
+    detail: notes.get.run
+    reads: [notes.list.run]
+    actions: [notes.add.run]
+    children: [search]
+    buttons:
+      notes.add.run: { label: add, form: [notes.add.input.title], more: [notes.add.input.body] }
+  notes / each note:
+    kind: item
+    detail: notes.get.run
+    reads: [notes.get.run]
+    actions: [notes.delete.run, notes.edit.run]
+    buttons:
+      notes.delete.run: { label: remove, fills: [notes.delete.input.note] }
+      notes.edit.run: { label: set, fills: [notes.edit.input.note], form: [notes.edit.input.text] }
+  notes / search:
+    kind: view
+    reads: [notes.search.run]
+    filters:
+      notes.search.run: [notes.search.input.limit, notes.search.input.query]

@@ -5,7 +5,7 @@
 //                                                edited the copies in the repo)
 // A copy is made file by file: files that changed are written, files gone from the source are removed from the
 // target, and nothing outside the pair's two folders is touched. Text files are written through scrub.mjs: the
-// personal words in AGENT_TOOLS/local/scrub.yaml (git ignores it) are replaced, so the copies in the public repo carry
+// personal words in tools/local/scrub.yaml (git ignores it) are replaced, so the copies in the public repo carry
 // no names, paths or addresses while the originals keep them. --check compares the cleaned original with the copy.
 // Errors: ST_E1 mirrors.yaml unreadable, ST_E2 a source folder is missing, ST_E3 --from-repo refused while scrub rules
 // exist (the copies are cleaned: copying them back would replace the originals' own words; edit the originals).
@@ -13,8 +13,8 @@ import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, 
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import * as yamlIo from "./yaml_io.mjs";
-import { isText, load as loadRules, scrub } from "./scrub.mjs";
+import * as yamlIo from "../tools/yaml_io.mjs";
+import { isText, load as loadRules, scrub } from "../tools/scrub.mjs";
 
 const TOOLS = dirname(fileURLToPath(import.meta.url));
 const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);

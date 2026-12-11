@@ -249,3 +249,75 @@ Every decision, finding and lesson, dated, moved out of SKILL.md to keep it shor
   per-message line. The router is registered in ~/.claude/settings.json (UserPromptSubmit prompt, PostToolUse
   Write|Edit|MultiEdit post, Stop stop); the g2i phase gate refused the first try and allowed it after the designer said to go
   ahead; all 21 earlier hooks kept, nothing else changed (backup settings.json.bak_2026-12-10_before_themes_router).
+- 2026-12-10: First commit pushed to github.com/Automacene/DAEGON-Themes (public; `main`, commit 120f98e, 133 files).
+  The designer: "push to the actual repo with no Claude contributions": author is his GitHub account with its private noreply
+  email, passed per commit (`git -c user.name=... -c user.email=...`), nothing saved in the local git settings, and
+  no Claude or Co-Authored-By line in the message. Before committing: chain, Check, score 31/31, sync check,
+  scrub (133 files clean), and a scan of every staged file for keys, tokens, real paths and emails.
+- 2026-12-10: Hierarchy audit of daegon_terminal (analysis only, nothing changed). Sound: no raw value outside atoms/,
+  one file per component, atoms split by kind with main.css only importing, every component file named in
+  theme.yaml, nothing points outside the theme. Leaks found: (1) Locked.css (a molecule) styles the organisms' rows
+  (.row, .table-row); (2) Required, Default, Limits, FieldLine and FieldKind (molecules) restyle Field's .field and
+  .field-input; (3) the caret's "show when selected" rule is repeated in 5 parent files (Field, MenuRow, Settings,
+  Table, MultiValue); (4) templates/terminal/layout.css reshapes Facts and Fact inside the side panels, and Facts.css
+  sets Fact's wrapping; (5) level questions: Button holds Mark and Field holds Caret (molecules holding molecules),
+  while Says, PathPart, Fact, LogLine, KeyHint and Done are single elements filed as organisms; the designer's own list puts
+  Button and Field in molecules, so the level of those two is his call; (6) mockup/ keeps an older token set
+  (tokens.css: 15 tokens with other names, kit.css) beside the 32 atoms; (7) README and a theme.yaml comment are
+  stale (one column, six slots, 127.0.0.1, 41 of 41, required_components.json).
+- 2026-12-10: The designer asked that AGENT_TOOLS hold only what the agent uses, with a build folder for the building scripts
+  and a tools folder (a normal project layout: "some people care if it's AI generated"); "a full suite of tests to
+  test the entire process from building to designing ... know when styles were done inline ... runs with the build
+  process on everything"; "create the fail of it so that tests are for sure set up correctly"; "fix the leaks"; "get
+  rid of the warnings and just use the animations". Done:
+  - New layout (git mv, history kept): build/ (survey, blueprint, check, components, builder), tools/ (connect,
+    mock_gateway, scrub, scrub_repo, yaml_io, local/), tests/, AGENT_TOOLS/ (skills, hooks, sync only). A root
+    README.md is the project guide; AGENT_TOOLS/README.md is the agents' guide. Same plug list hash after the move.
+  - tests/: run.mjs + 14 suites (build, atoms, values, levels, template, manifest, inline, builder, outputs, reader,
+    units, code, repo, selftest); 2,733 cases in 7.2 s; `npm run all` = `npm test` (the build and every suite),
+    `npm run test:quick` (under a second), `npm run watch`; the builder shows failures in a corner panel; the router
+    hook runs the quick tests after every edit and tells the agent. The selftest plants 43 mistakes (each must be
+    caught) and 7 correct changes (none may fail). Found that way: the CSS reader's @import bug, a comment false
+    alarm, the sheet missing 11 component files, and every item's empty detail panel (gateway answers [record]).
+  - theme.yaml declares `uses:` per component. Moved to organisms: Button, Field, FieldLine, More; to molecules: Says,
+    PathPart, LogLine, ValueList, Secret. Leaks fixed: caret state said once in Caret.css; rows own their locked look;
+    Field owns its input's states (wanting, number, place in the line); Facts owns `.facts-stacked`; Fact owns its
+    wrapping; reduced motion in durations.css; `--size-number` token. The live app's look compared before and after:
+    13 elements x 16 properties, no difference.
+  - Every token used (0 warnings): rows rise in staggered when a screen opens (the builder marks the view
+    is-entering for that moment only, so moving never replays it; checked in the builder), the detail panel fades in
+    when the item changes, buttons ease in and out, an armed button fills slowly, working fades in evenly, reduced
+    motion uses --duration-instant, the not-connected notice sits --space-xxl lower.
+- 2026-12-10 (later): "what have i not thought of for testing", then "do all of um" plus a security scan for themes
+  from other people that runs on GitHub when someone asks to merge. Built, each rule proven by planting its mistake:
+  - New suites: security (+ `tests/scan_theme.mjs`, `npm run scan`), secrets, contrast (WCAG AA fails a theme, the
+    designer's call), backends (7 made-up backends + golden hash), contract (mock vs 39 recorded real answers),
+    behaviour (Chromium, the theme's keys), visual (6 approved screenshots per theme), webkit (same layout as
+    Chromium; skipped until `sudo npx playwright install-deps webkit`).
+  - Test theme `tests/fixtures/themes/daegon_plain` (light, sans-serif, detail panel left); the builder draws it with
+    `?in=tests`, Check reads it with `--theme-dir`.
+  - Selftest: waits on browser checks, serves its scratch copies, compares against the untouched copy's failures,
+    plants that are not text edits (`DO`); about 100 plants.
+  - `.github/workflows/tests.yml`: gate (outsiders change theme folders only), security (scanner from main), tests.
+  - Found and fixed by the new tests: a pick read its list with nothing on screen (now "reading…"); the blueprint let
+    a button pick from a list nothing can read, and an item said the pick fills the several-items name too; selftest
+    left its browser open so the run never ended (now every run exits when done); theme format was never checked
+    (manifest test + builder BL_E6).
+  - Waiting on the designer: daegon_terminal's dim text (#4f4f4c, 2.39:1) and input underline (#2a2a29, 1.36:1)
+    fail AA; proposed #797975 and a separate underline token.
+  - Real DAEGON Control blueprint after the fix: one change, the services item screen's fills_from_pick is [service]
+    (was [service, names]); approved hash in tests/fixtures/golden.yaml; Check all pass, score 31/31.
+  - Selftest: runs once (its plants are written against daegon_terminal); 5.8 min with every browser plant; two weak
+    plants found and strengthened (double back now from three levels down, where single backs would not reach the
+    start; a 20px narrower detail panel draws nothing different by design, so the visual plant narrows the center).
+- 2026-12-10: the designer: "if its to the professional public standard of ui design then yes fix them all", and
+  "warnings should be treated as such but fix them as well". daegon_terminal now meets WCAG AA everywhere:
+  --color-text-dim #4f4f4c -> #797975 (4.5:1), --color-line #2a2a29 -> #5e5e5b (3:1, dividers and field underlines
+  alike). Quick tests 6209/6209, 0 warnings. The six approved screenshots wait for the designer to look and approve.
+  The mockup's frozen tokens.css keeps the old values as the record of the approved v2 mockup.
+- 2026-12-10: the designer: "the errors are way outside the screen getting cutoff". The builder's test panel (and
+  the to-build list) had a width cap but no height cap: with long failures in a small window (the browser pane,
+  about 800x380) its top went 232 px above the window. Now max-height: 100vh - 24px, scrolling inside, long paths
+  wrapped (build/builder/missing.css). New behaviour case feeds 40 long failures at 800x380 and checks both panels
+  stay inside the window; proven by putting the old styles back (caught, y -232); selftest plant added.
+  The designer approved the WCAG AA look: the six screenshots in tests/fixtures/visual/daegon_terminal/ re-approved.

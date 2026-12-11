@@ -1,0 +1,46 @@
+{
+  "path": "machines/self/network/status",
+  "status": 200,
+  "body": {
+    "runsStack": true,
+    "usesStack": null,
+    "stackAddress": "10.0.0.1",
+    "registry": "xxxxxxxxxx",
+    "publish": "xxx",
+    "exposure": {
+      "allInterfaces": true,
+      "addressIsPublic": false,
+      "vpnAddress": "10.0.0.1",
+      "remote": [
+        {
+          "name": "kafka",
+          "port": 9094
+        },
+        {
+          "name": "schema_registry",
+          "port": 8081
+        },
+        {
+          "name": "xxxxxxxxxx",
+          "port": 8082
+        }
+      ],
+      "local": [
+        {
+          "name": "xxxxxxxxxx",
+          "port": 9092
+        },
+        {
+          "name": "xxxxxxxxxx",
+          "port": 29092
+        },
+        {
+          "name": "xxxxxxxxxx",
+          "port": 8889
+        }
+      ],
+      "warning": "xxxxxxxxxx",
+      "note": null
+    }
+  }
+}

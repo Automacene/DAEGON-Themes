@@ -1,0 +1,15 @@
+# Items nothing lists: there is a read of one order and actions on one, but no read of the whole list. Nothing can be
+# picked, so the list is a view, the order's name is typed on each button, and the read has filters, never a form.
+about: items nothing can list, so nothing can be picked
+top: [orders]
+no_kinds: [list, item]
+screens:
+  orders:
+    kind: view
+    reads: [orders.get.run]
+    actions: [orders.cancel.run, orders.place.run]
+    filters:
+      orders.get.run: [orders.get.input.full, orders.get.input.order]
+    buttons:
+      orders.cancel.run: { label: cancel, form: [orders.cancel.input.order], more: [orders.cancel.input.reason], typed: [order], picks: {} }   # fixed 2026-12-10: no pick from a list nothing can read
+      orders.place.run: { label: add, form: [orders.place.input.customer] }

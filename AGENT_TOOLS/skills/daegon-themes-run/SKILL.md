@@ -1,22 +1,29 @@
 ---
 name: daegon-themes-run
-description: DAEGON Themes job - show the work - the one preview server and tab, the builder at localhost:8787, live data from the real DAEGON gateway (as the enrolled operator) or the mock, and what may and may not be run against DAEGON. Use before showing anything in the browser pane, restarting the preview, testing live data, or touching AGENT_TOOLS/connect or the mock gateway. Routed by the master control (skill daegon-themes).
+description: DAEGON Themes job - show the work - the one preview server and tab, the builder at localhost:8787, live data from the real DAEGON gateway (as the enrolled operator) or the mock, and what may and may not be run against DAEGON. Use before showing anything in the browser pane, restarting the preview, testing live data, or touching tools/connect or the mock gateway. Routed by the master control (skill daegon-themes).
 ---
 
 # Show it: the preview and live data
 
 ## One preview, one address, one tab (The designer, 2026-12-10)
 
-- The builder lives only at `http://localhost:8787/AGENT_TOOLS/builder/?theme=<theme>` (never 127.0.0.1 in the
+- The builder lives only at `http://localhost:8787/build/builder/?theme=<theme>` (never 127.0.0.1 in the
   browser: same server, but it shows as a second site). Server: launch entry `themes-preview`
-  (`node AGENT_TOOLS/builder/serve.mjs 8787`).
+  (`node build/builder/serve.mjs 8787`).
 - A page-file change (HTML, CSS, JS, YAML) needs only a reload of that tab. Only a change to the server's own code
-  (`serve.mjs`, `AGENT_TOOLS/connect/`) needs `preview_stop` + `preview_start themes-preview`; then close the tab it
+  (`serve.mjs`, `tools/connect/`) needs `preview_stop` + `preview_start themes-preview`; then close the tab it
   replaced, since `preview_start` opens a new one.
 - Never start the mock by hand: the server starts it on 8790 only when the real DAEGON cannot be reached.
 - Before ending a turn: `preview_list` shows only `themes-preview`, and `tabs_context` shows one tab.
 
-## Live data (AGENT_TOOLS/connect/, automatic)
+## The test browser is not the preview
+
+The behaviour, visual and webkit suites start their own preview server on a free port with their own mock gateway
+(`tests/lib/browser.mjs`, DAEGON_CONNECT=mock), drive a headless Chromium, and stop both when the run ends (the
+runner always exits). They never touch 8787, the preview tab or the real gateway. If a stray `serve.mjs` or
+`mock_gateway.py` on another port outlives a run, it is a test leftover: stop that one only.
+
+## Live data (tools/connect/, automatic)
 
 - `find_daegon.mjs` finds DAEGON's folders, the gateway and the key; `auto.mjs` picks the real gateway, else the mock,
   else none; the status line at the top right names which.

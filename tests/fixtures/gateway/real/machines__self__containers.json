@@ -1,0 +1,33 @@
+{
+  "path": "machines/self/containers",
+  "status": 200,
+  "body": [
+    {
+      "name": "error_logging",
+      "state": "running",
+      "status": "xxxxxxxxxx",
+      "image": "daegon:latest",
+      "id": "xxxxxxxxxxxx",
+      "machine": "xxxxxxxxxxxxxxxx",
+      "machineName": "xxxxxxxxxx"
+    },
+    {
+      "name": "monitor",
+      "state": "running",
+      "status": "xxxxxxxxxx",
+      "image": "daegon:latest",
+      "id": "xxxxxxxxxxxx",
+      "machine": "xxxxxxxxxxxxxxxx",
+      "machineName": "xxxxxxxxxx"
+    },
+    {
+      "name": "kafka_rest_proxy",
+      "state": "running",
+      "status": "xxxxxxxxxx",
+      "image": "ghcr.io/aiven-open/karapace:latest",
+      "id": "xxxxxxxxxxxx",
+      "machine": "xxxxxxxxxxxxxxxx",
+      "machineName": "xxxxxxxxxx"
+    }
+  ]
+}

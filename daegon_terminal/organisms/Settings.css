@@ -2,5 +2,4 @@
 .settings-row { display: grid; grid-template-columns: var(--size-caret) max-content 1fr; gap: var(--space-md); color: var(--color-text-muted); }
 .settings-value { color: var(--color-text); justify-self: start; }
 .settings-row.is-selected { color: var(--color-text-strong); }
-.settings-row.is-selected .caret { visibility: visible; }
 .settings-row.is-selected .settings-value { border-bottom: var(--size-outline) solid var(--color-text-muted); }

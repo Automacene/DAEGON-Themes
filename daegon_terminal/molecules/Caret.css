@@ -1,2 +1,3 @@
 /* Caret (molecule): the arrow before the selected line. Only token variables (atoms/*.css). The one place this piece's look is written. */
 .caret { color: var(--color-text-strong); visibility: hidden; }
+.is-selected .caret { visibility: visible; }   /* any selected line shows its caret (menu rows, fields, tables, settings, list values) */

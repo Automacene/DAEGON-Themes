@@ -1,0 +1,2 @@
+/* Keys (organism): the key hints at the foot. Only token variables (atoms/*.css). The one place this piece's look is written. */
+.keys { margin-top: var(--space-lg); padding-top: var(--space-sm); border-top: var(--size-outline) solid var(--color-line); font-size: var(--type-size-small); display: flex; gap: var(--space-lg); }

@@ -13,11 +13,11 @@ routes:
     read: [skill atomic-ui, theme-format.md]
     words: ['atoms?', 'tokens?', 'molecules?', 'organisms?', 'templates?', 'colou?rs?', 'spacing', 'fonts?', 'layout', 'panels?', 'columns?', 'scrollbars?', 'buttons?', 'restyle', 'margins?', 'breathing room']
     paths: ['^daegon_[a-z0-9_]+/(atoms|molecules|organisms|templates|types)/', '^daegon_[a-z0-9_]+/theme\.yaml$']
-    then: 'node AGENT_TOOLS/builder/build_components.mjs <theme> after a .ts change; npm run check'
+    then: 'node build/components/build_components.mjs <theme> after a .ts change; npm run check'
   - id: build_pieces
     read: [skill daegon-themes-build-pieces]
     words: ['to.?build', 'missing pieces?', 'pieces? to (make|build)', 'uncreated', 'required (pieces?|components?)']
-    paths: ['^AGENT_TOOLS/check/required_components\.yaml$']
+    paths: ['^build/check/required_components\.yaml$']
     then: 'npm run check'
   - id: new_theme
     read: [skill daegon-themes-new-theme, mockup.md]
@@ -26,16 +26,21 @@ routes:
   - id: run
     read: [skill daegon-themes-run]
     words: ['preview', 'localhost', 'live data', 'gateway', 'mock', 'sign.?in', 'connect(ion)?', 'show me', 'open it']
-    paths: ['^AGENT_TOOLS/connect/', '^AGENT_TOOLS/mock_gateway/', '^\.claude/launch\.json$']
+    paths: ['^tools/connect/', '^tools/mock_gateway/', '^\.claude/launch\.json$']
+  - id: tests
+    read: [testing.md]
+    words: ['tests?', 'testing', 'unit tests?', 'failing', 'warnings?', 'selftest', 'watch']
+    paths: ['^tests/']
+    then: 'npm test'
   - id: pipeline
     read: [pipeline.md, flow.md]
     words: ['survey', 'plug ?list', 'plugs?', 'blueprint', 'check', 'score', 'answer key']
-    paths: ['^AGENT_TOOLS/(survey|blueprint|check)/', '^AGENT_TOOLS/yaml_io\.mjs$', '^package\.json$']
+    paths: ['^build/(survey|blueprint|check)/', '^tools/yaml_io\.mjs$', '^package\.json$']
     then: 'npm run all; npm run score'
   - id: builder
     read: [pipeline.md, navigation.md, principles.md]
     words: ['builder', 'navigat\w*', 'keys?', 'arrows?', 'fields?', 'double (press|click|back)', 'detail panel']
-    paths: ['^AGENT_TOOLS/builder/']
+    paths: ['^build/builder/']
     then: 'npm run check, then look in the one preview tab'
   - id: principles
     read: [principles.md]
@@ -43,8 +48,8 @@ routes:
   - id: repo
     read: [repo.md]
     words: ['commit', 'push', 'git', 'personal info\w*', 'privacy', 'folders?', 'repo layout']
-    paths: ['^\.gitignore$', '^AGENT_TOOLS/(scrub|scrub_repo|sync_tools)\.mjs$', '^AGENT_TOOLS/README\.md$']
-    then: 'node AGENT_TOOLS/scrub_repo.mjs'
+    paths: ['^\.gitignore$', '^(tools/(scrub|scrub_repo)|AGENT_TOOLS/sync_tools)\.mjs$', '^AGENT_TOOLS/README\.md$']
+    then: 'node tools/scrub_repo.mjs'
   - id: names
     read: [names.md]
     words: ['what is (a|an|the)', 'means?', 'names?', 'vocabulary']
@@ -58,5 +63,5 @@ routes:
     then: 'node AGENT_TOOLS/sync_tools.mjs'
 # Edits under these paths mean Check has to run again before the turn ends (the router's stop check).
 check_after:
-  paths: ['^daegon_[a-z0-9_]+/', '^AGENT_TOOLS/(survey|blueprint|check|builder)/']
-  ran: ['check\.mjs', 'npm run (-s )?(check|all)']
+  paths: ['^daegon_[a-z0-9_]+/', '^(build|tests)/']
+  ran: ['check\.mjs', 'npm run (-s )?(check|all|test)', 'npm test', 'tests/run\.mjs']

@@ -4,5 +4,4 @@
 .multi-key { color: var(--color-text-muted); }
 .multi-add { color: var(--color-text-dim); }
 .multi-line.is-selected, .multi-add.is-selected { color: var(--color-text-strong); }
-.multi-line.is-selected .caret, .multi-add.is-selected .caret { visibility: visible; }
 .multi-remove { color: var(--color-text-dim); font-size: var(--type-size-small); }

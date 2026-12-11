@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DAEGON Control - daegon_terminal mockup</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<!-- Mockup only. The menu is drawn by mockup.js from menu.js (sample data with real DAEGON section, service and
+     workflow names). Nothing is called: a chosen action writes what it would run on the reply line. -->
+<div class="screen">
+  <div class="term">
+    <header class="head">
+      <span class="head-title">DAEGON CONTROL</span>
+      <span class="head-status" id="status"></span>
+    </header>
+    <nav class="path" id="path" aria-label="Where you are"></nav>
+    <main id="view"></main>
+    <div class="reply" id="reply" aria-live="polite"></div>
+    <footer class="keys">
+      <span><span class="key">&uarr; &darr;</span> move</span>
+      <span><span class="key">&rarr;</span> choose</span>
+      <span><span class="key">&larr;</span> back</span>
+      <span><span class="key">click</span> choose</span>
+    </footer>
+  </div>
+</div>
+<script src="menu.js"></script>
+<script src="mockup.js"></script>
+</body>
+</html>

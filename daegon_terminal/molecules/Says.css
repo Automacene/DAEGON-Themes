@@ -1,0 +1,4 @@
+/* Says (organism): one line about what this screen does. Only token variables (atoms/*.css). The one place this piece's look is written. */
+.says { margin: 0 0 0 var(--size-caret); color: var(--color-text-muted); }
+/* a screen opening, or the item in focus changing: what it says fades in */
+.is-entering .says { animation: fade-in var(--duration-medium) var(--ease-enter) both; }

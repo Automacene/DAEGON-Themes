@@ -1,0 +1,36 @@
+{
+  "path": "registry",
+  "status": 200,
+  "body": [
+    {
+      "kind": "machine",
+      "name": "daegon/machines/xxxxxxxxxxxxxxxx",
+      "version": "0.1.0",
+      "description": "xxxxxxxxxx",
+      "skills": [
+        90303
+      ],
+      "listed": "xxxxxxxxxx"
+    },
+    {
+      "kind": "workflow",
+      "name": "daegon/workflows/moto_address_suggest",
+      "version": "1.0.0",
+      "description": "xxxxxxxxxx",
+      "skills": [
+        1704
+      ],
+      "listed": "xxxxxxxxxx"
+    },
+    {
+      "kind": "workflow",
+      "name": "daegon/workflows/moto_camp_days",
+      "version": "1.0.0",
+      "description": "xxxxxxxxxx",
+      "skills": [
+        1704
+      ],
+      "listed": "xxxxxxxxxx"
+    }
+  ]
+}

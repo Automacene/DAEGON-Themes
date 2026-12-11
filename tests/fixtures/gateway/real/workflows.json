@@ -1,0 +1,21 @@
+{
+  "path": "workflows",
+  "status": 200,
+  "body": [
+    {
+      "name": "claude_ask",
+      "file": "workflows/added/claude_ask.daegon",
+      "added": true
+    },
+    {
+      "name": "claude_desk_answer",
+      "file": "workflows/added/claude_desk_answer.daegon",
+      "added": true
+    },
+    {
+      "name": "claude_desk_cancel",
+      "file": "workflows/added/claude_desk_cancel.daegon",
+      "added": true
+    }
+  ]
+}

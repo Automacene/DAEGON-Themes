@@ -1,0 +1,2 @@
+/* Form (organism): what an action still asks, behind its button: what it does, the fields, more options, the button. Only token variables (atoms/*.css). The one place this piece's look is written. Approved by the designer 2026-12-10 (mockup/pieces). */
+.form-says { color: var(--color-text-muted); margin-left: var(--size-caret); }

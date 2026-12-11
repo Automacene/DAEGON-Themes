@@ -21,6 +21,7 @@ Repo: `<drive>/DAEGON-Themes`. The guide that ships with it for any agent:
 | Check listed pieces to build (`to_build.yaml`), or a piece shows as missing | skill `daegon-themes-build-pieces` |
 | Starting a new theme, or settling a theme's look | skill `daegon-themes-new-theme`, [reference/mockup.md](reference/mockup.md) |
 | Showing it: the preview, live data, the gateway, the mock | skill `daegon-themes-run` |
+| Testing: running the suite, a failing test, adding a test (failure first) | [reference/testing.md](reference/testing.md) |
 | Survey, the blueprint, Check, the score: running them, their rules, error codes | [reference/pipeline.md](reference/pipeline.md), [reference/flow.md](reference/flow.md) |
 | The builder: drawing, panels, fields, keys | [reference/pipeline.md](reference/pipeline.md) (builder), [reference/navigation.md](reference/navigation.md), [reference/principles.md](reference/principles.md) |
 | Why themes exist, who designs what, panels, white label, personal themes | [reference/principles.md](reference/principles.md) |
@@ -36,7 +37,7 @@ Repo: `<drive>/DAEGON-Themes`. The guide that ships with it for any agent:
 | When | Hook | What it does |
 |---|---|---|
 | Each message in this work | `themes_router` | names this master and the routes the message needs |
-| A file of this work is edited | `themes_router` | names the route for that kind of file, once per session |
+| A file of this work is edited | `themes_router` | names the route for that kind of file, once per session; runs the quick tests and shows any failure (file, line, fix) |
 | End of a turn | `themes_router` | stops once if theme or tool files changed and Check was not run after |
 | End of a turn | `skill_keeper` | stops once if the work changed but no file of this skill did; checks routes, mirrors, repo layout |
 | Every reply and .md | `concrete_words` | real names and content, never pointers to unseen things |
@@ -45,7 +46,8 @@ Repo: `<drive>/DAEGON-Themes`. The guide that ships with it for any agent:
 ## Rules that hold on every turn
 
 1. Change only what the designer names; his design calls are final. Show it in the one preview tab before saying it is done.
-2. No personal information in anything made; `node AGENT_TOOLS/scrub_repo.mjs` before any commit ([repo](reference/repo.md)).
+   `npm test` passes before any work is called done (reference/testing.md).
+2. No personal information in anything made; `node tools/scrub_repo.mjs` before any commit ([repo](reference/repo.md)).
 3. Every look comes from the atoms; no inline styles; a missing look is made at the lowest layer (`atomic-ui`).
 4. The system builds the app from the backend; never hand-place a screen. A miss is fixed in the rules.
 5. Never work around a security check (the gate, a key check, a lock): stop and tell the designer.

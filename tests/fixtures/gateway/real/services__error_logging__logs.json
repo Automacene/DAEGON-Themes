@@ -1,0 +1,33 @@
+{
+  "path": "services/error_logging/logs",
+  "status": 200,
+  "body": [
+    {
+      "event": "log",
+      "id": 34964,
+      "ts": "xxxxxxxxxx",
+      "level": "INFO",
+      "service": "error_logging",
+      "message": "xxxxxxxxxx",
+      "correlationId": null
+    },
+    {
+      "event": "log",
+      "id": 34965,
+      "ts": "xxxxxxxxxx",
+      "level": "INFO",
+      "service": "error_logging",
+      "message": "xxxxxxxxxx",
+      "correlationId": null
+    },
+    {
+      "event": "log",
+      "id": 34970,
+      "ts": "xxxxxxxxxx",
+      "level": "INFO",
+      "service": "error_logging",
+      "message": "xxxxxxxxxx",
+      "correlationId": null
+    }
+  ]
+}

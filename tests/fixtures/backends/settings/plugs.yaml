@@ -1,0 +1,310 @@
+# Test backend 'settings' (made up): Settings only: views and forms, no lists. Same format as the real plug list.
+plug_list_version: 1
+app: daegon
+sources:
+  note: made-up test backend
+counts:
+  input: 7
+  readout: 8
+  action: 8
+plugs:
+- id: settings.about.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: settings:about
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: settings.about.run
+- id: settings.about.run
+  plug: action
+  shape: trigger
+  source: settings:about
+  group: about
+  label: About
+  says: About
+  kind: read
+  runs: settings about
+  needs: []
+  gives:
+  - settings.about.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: about
+    method: GET
+- id: settings.display.get.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: settings:display.get
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: settings.display.get.run
+- id: settings.display.get.run
+  plug: action
+  shape: trigger
+  source: settings:display.get
+  group: display
+  label: Show
+  says: Show
+  kind: read
+  runs: settings display get
+  needs: []
+  gives:
+  - settings.display.get.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: display
+    method: GET
+- id: settings.display.reset.input.keep_network
+  plug: input
+  shape: yes/no
+  shape_basis: type
+  type: boolean
+  required: false
+  default: null
+  source: settings:display.reset
+  label: keep_network
+  says: The keep_network.
+  feeds: settings.display.reset.run
+- id: settings.display.reset.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: settings:display.reset
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: settings.display.reset.run
+- id: settings.display.reset.run
+  plug: action
+  shape: trigger
+  source: settings:display.reset
+  group: display
+  label: Reset
+  says: Reset
+  kind: action
+  runs: settings display reset
+  needs:
+  - settings.display.reset.input.keep_network
+  gives:
+  - settings.display.reset.output.result
+  danger: true
+  danger_basis: "catalog: a person confirms it"
+  at:
+  - path: display:reset
+    method: POST
+- id: settings.display.set.input.brightness
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: settings:display.set
+  label: brightness
+  says: The brightness.
+  feeds: settings.display.set.run
+- id: settings.display.set.input.night
+  plug: input
+  shape: yes/no
+  shape_basis: type
+  type: boolean
+  required: false
+  default: null
+  source: settings:display.set
+  label: night
+  says: The night.
+  feeds: settings.display.set.run
+- id: settings.display.set.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: settings:display.set
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: settings.display.set.run
+- id: settings.display.set.run
+  plug: action
+  shape: trigger
+  source: settings:display.set
+  group: display
+  label: Set
+  says: Set
+  kind: action
+  runs: settings display set
+  needs:
+  - settings.display.set.input.brightness
+  - settings.display.set.input.night
+  gives:
+  - settings.display.set.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: display
+    method: PUT
+- id: settings.network.get.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: settings:network.get
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: settings.network.get.run
+- id: settings.network.get.run
+  plug: action
+  shape: trigger
+  source: settings:network.get
+  group: network
+  label: Show
+  says: Show
+  kind: read
+  runs: settings network get
+  needs: []
+  gives:
+  - settings.network.get.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: network
+    method: GET
+- id: settings.network.join.input.key
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: false
+  default: null
+  source: settings:network.join
+  label: key
+  says: The key.
+  feeds: settings.network.join.run
+- id: settings.network.join.input.ssid
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: settings:network.join
+  label: ssid
+  says: The ssid.
+  feeds: settings.network.join.run
+- id: settings.network.join.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: settings:network.join
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: settings.network.join.run
+- id: settings.network.join.run
+  plug: action
+  shape: trigger
+  source: settings:network.join
+  group: network
+  label: Join
+  says: Join
+  kind: action
+  runs: settings network join
+  needs:
+  - settings.network.join.input.ssid
+  - settings.network.join.input.key
+  gives:
+  - settings.network.join.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: network:join
+    method: POST
+- id: settings.network.proxy.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: settings:network.proxy
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: settings.network.proxy.run
+- id: settings.network.proxy.run
+  plug: action
+  shape: trigger
+  source: settings:network.proxy
+  group: network
+  label: Proxy
+  says: Proxy
+  kind: read
+  runs: settings network proxy
+  needs: []
+  gives:
+  - settings.network.proxy.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: network/proxy
+    method: GET
+- id: settings.network.proxy_set.input.host
+  plug: input
+  shape: text
+  shape_basis: type
+  type: string
+  required: true
+  default: null
+  source: settings:network.proxy_set
+  label: host
+  says: The host.
+  feeds: settings.network.proxy_set.run
+- id: settings.network.proxy_set.input.port
+  plug: input
+  shape: number
+  shape_basis: type
+  type: integer
+  required: true
+  default: null
+  source: settings:network.proxy_set
+  label: port
+  says: The port.
+  feeds: settings.network.proxy_set.run
+- id: settings.network.proxy_set.output.result
+  plug: readout
+  shape: item
+  shape_basis: catalog
+  type: object
+  source: settings:network.proxy_set
+  label: Result
+  view: done
+  says: "shown as: done"
+  after: settings.network.proxy_set.run
+- id: settings.network.proxy_set.run
+  plug: action
+  shape: trigger
+  source: settings:network.proxy_set
+  group: network
+  label: Set proxy
+  says: Set proxy
+  kind: action
+  runs: settings network proxy_set
+  needs:
+  - settings.network.proxy_set.input.host
+  - settings.network.proxy_set.input.port
+  gives:
+  - settings.network.proxy_set.output.result
+  danger: false
+  danger_basis: null
+  at:
+  - path: network/proxy
+    method: PUT

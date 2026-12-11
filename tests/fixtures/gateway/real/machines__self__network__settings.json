@@ -1,0 +1,8 @@
+{
+  "path": "machines/self/network/settings",
+  "status": 200,
+  "body": {
+    "DAEGON_STACK_ADDRESS": "x",
+    "DAEGON_PUBLISH": "xxx"
+  }
+}

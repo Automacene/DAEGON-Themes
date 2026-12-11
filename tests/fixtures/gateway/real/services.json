@@ -1,0 +1,84 @@
+{
+  "path": "services",
+  "status": 200,
+  "body": [
+    {
+      "service": "error_logging",
+      "container": "error_logging",
+      "host": "xxxxxxxxxxxx",
+      "layer": "encoding",
+      "core": true,
+      "state": "listening",
+      "lastSeenSeconds": 6,
+      "startedAt": "xxxxxxxxxx",
+      "topics": [
+        "xxxxxxxxxx",
+        "xxxxxxxxxx",
+        "xxxxxxxxxx"
+      ],
+      "schemas": [
+        "xxxxxxxxxx",
+        "xxxxxxxxxx",
+        "xxxxxxxxxx"
+      ],
+      "skills": [],
+      "inflight": [],
+      "parked": 0,
+      "machine": "xxxxxxxxxxxxxxxx",
+      "machineName": "xxxxxxxxxx",
+      "machineMismatch": false,
+      "machineReported": "xxxxxxxxxxxxxxxx",
+      "machineObserved": null
+    },
+    {
+      "service": "monitor",
+      "container": "monitor",
+      "host": "xxxxxxxxxxxx",
+      "layer": "observe",
+      "core": true,
+      "state": "listening",
+      "lastSeenSeconds": 6,
+      "startedAt": "xxxxxxxxxx",
+      "topics": [
+        "xxxxxxxxxx",
+        "xxxxxxxxxx"
+      ],
+      "schemas": [],
+      "skills": [],
+      "inflight": [],
+      "parked": 0,
+      "machine": "xxxxxxxxxxxxxxxx",
+      "machineName": "xxxxxxxxxx",
+      "machineMismatch": false,
+      "machineReported": "xxxxxxxxxxxxxxxx",
+      "machineObserved": null
+    },
+    {
+      "service": "moto_address_suggest",
+      "container": "moto_address_suggest",
+      "host": "xxxxxxxxxxxx",
+      "layer": "workflow_layer",
+      "core": false,
+      "state": "listening",
+      "lastSeenSeconds": 2,
+      "startedAt": "xxxxxxxxxx",
+      "topics": [
+        "xxxxxxxxxx",
+        "xxxxxxxxxx",
+        "xxxxxxxxxx"
+      ],
+      "schemas": [
+        "xxxxxxxxxx",
+        "xxxxxxxxxx"
+      ],
+      "skills": [],
+      "inflight": [],
+      "parked": 0,
+      "machine": "xxxxxxxxxxxxxxxx",
+      "machineName": "xxxxxxxxxx",
+      "machineMismatch": false,
+      "machineReported": "xxxxxxxxxxxxxxxx",
+      "machineObserved": null
+    }
+  ]
+}

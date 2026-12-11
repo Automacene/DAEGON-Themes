@@ -1,3 +1,5 @@
+/* FROZEN: the reference of mockup v2 as the designer approved it (its own older names). The theme's real values
+   live in this theme's atoms/ folder; change those, never this file. */
 /* daegon_terminal tokens: every value the look is made of. The kit reads only these, so changing one here changes
    every screen. Mockup v2, 2026-12-10, from the designer: a centered terminal menu for DAEGON Control, white text (no green)
    on a darker background, an arrow then text for the selected line, simple styling, intentional white space. */

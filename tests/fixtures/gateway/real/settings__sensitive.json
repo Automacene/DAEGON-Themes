@@ -1,0 +1,27 @@
+{
+  "path": "settings/sensitive",
+  "status": 200,
+  "body": [
+    {
+      "file": "daegon.env",
+      "key": "BOOTSTRAP_SERVERS",
+      "sensitive": false,
+      "secret": null,
+      "looksSensitive": false
+    },
+    {
+      "file": "daegon.env",
+      "key": "CACHE_HOST",
+      "sensitive": false,
+      "secret": null,
+      "looksSensitive": false
+    },
+    {
+      "file": "daegon.env",
+      "key": "CACHE_PASSWORD",
+      "sensitive": false,
+      "secret": null,
+      "looksSensitive": false
+    }
+  ]
+}

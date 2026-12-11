@@ -1,0 +1,46 @@
+{
+  "path": "versions",
+  "status": 200,
+  "body": {
+    "versions": [
+      {
+        "id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "short": "xxxxxxxxxx",
+        "time": 1796343084,
+        "who": "xxxxxxxxxx",
+        "what": "xxxxxxxxx"
+      },
+      {
+        "id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "short": "xxxxxxxxxx",
+        "time": 1796087748,
+        "who": "xxxxxxxxxx",
+        "what": "xxxxxxxxxx"
+      },
+      {
+        "id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "short": "xxxxxxxxxx",
+        "time": 1796087724,
+        "who": "xxxxxxxxxx",
+        "what": "xxxxxxxxxx"
+      }
+    ],
+    "refs": {
+      "deployments": [],
+      "handEdits": [
+        {
+          "branch": "xxxxxxxxxx",
+          "version": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ],
+      "deployed": []
+    },
+    "status": {
+      "machine": "xxxxxxxxxxxxxxxx",
+      "deployed": null,
+      "deployment": null,
+      "head": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "differs": []
+    }
+  }
+}
