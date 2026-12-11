@@ -5,8 +5,10 @@
 0. The theme's mockup is approved (section above).
 1. Survey reads the app (workflow files, service specs, and DAEGON Control's own command catalog) and writes the
    plug list: 829 plugs (155 actions, 301 inputs, 373 readouts).
-2. The blueprint maker builds the whole app from the plug list and `blueprint/sources/groups.yaml`: 18 sections,
-   80 Control command screens, 75 workflow screens in 11 groups.
+2. The blueprint maker builds the whole app from the plug list and `blueprint/sources/groups.yaml`: 5 named groups
+   (system, runtime, activity, access, tools), one of them (tools) holding all commands; 75 workflow screens in 11
+   workflow groups. `organize.mjs` then keeps a form only where a button acts on its item, adds something or picks
+   every field from a list, and moves other typing buttons to all commands.
 3. Check holds the blueprint and the theme against the plug list (placed, known, wired, tree, template, components).
 4. The chosen theme gives the atoms, molecules and organisms; its template says where regions go.
 5. The builder draws DAEGON Control from the blueprint in that theme.
@@ -18,7 +20,7 @@ inputs by shape, readouts by shape, DAEGON Control's result views, errors). The 
 `check/required_components.yaml`; the breakdown with counts: `NOTES/2026-12-10_Mandatory_Components.md`. A theme
 declares what it has in `theme.yaml` "provides"; Check fails it for each missing piece the app needs.
 daegon_terminal: all 42 (2026-12-10; it had 13 of 38 that morning). Rules every theme keeps: never colour alone (mark + word); danger marked and
-confirmed (the catalog's confirm flag, 49 commands); every action a visible reaction; long text wraps; logs in a fixed
+confirmed (41 commands carry the catalog's confirm flag; 8 more danger plugs are workflow name guesses, 49 in all); every action a visible reaction; long text wraps; logs in a fixed
 box; navigation stays in its chain; looks from tokens only.
 
 ## Where Survey reads from

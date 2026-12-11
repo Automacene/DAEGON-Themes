@@ -10,6 +10,7 @@
 //   3. Every other button that needs typing leaves the screen: it is in all commands.
 //   4. All commands holds every command of the backend, grouped by its top-level screen, each with all its fields,
 //      nothing filled in: the one place to run anything by hand (Control's "all commands" window).
+// A fixed screen left with nothing to show or do (all its buttons moved to all commands) is dropped, not offered empty.
 import { words } from "./screens.mjs";
 
 // a command: changes or checks something, or sends data to read it (a POST read such as packages verify); a plain GET

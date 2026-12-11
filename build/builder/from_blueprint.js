@@ -8,7 +8,7 @@
 // For live data (live.js) each screen also keeps where it reads (`readAt`), a list where its items come from
 // (`listAt`) and the screen one item opens (`itemTemplate`), and each button where and how it runs (`at`, `method`).
 
-const SHAPE_PIECE = { text: "input.text", number: "input.number", ratio: "input.number", "yes/no": "input.yes_no",
+const SHAPE_PIECE = { text: "input.text", number: "input.number", "yes/no": "input.yes_no",
   choice: "input.choice", list: "input.list", item: "input.item", address: "input.address", state: "input.state" };
 
 export function screensFromBlueprint(blueprint, plugList) {
@@ -26,7 +26,7 @@ export function screensFromBlueprint(blueprint, plugList) {
   function field(id, picks) {
     const p = get(id);
     const from = picks && picks[id];
-    const f = { id, label: p.label, says: p.says || "", required: !!p.required, shape: p.shape,
+    const f = { id, label: p.label, says: p.says || "", required: !!p.required, type: p.type || "string",
                 piece: from ? "input.pick" : (p.choices ? "input.choice" : (SHAPE_PIECE[p.shape] || "input.text")) };
     if (from) f.pickFrom = from;
     if (p.choices) f.choices = p.choices.filter((c) => c !== null);   // "none" is the empty field itself
@@ -35,11 +35,19 @@ export function screensFromBlueprint(blueprint, plugList) {
     return f;
   }
 
+  // a workflow has no gateway path of its own: DAEGON Control runs one through the gateway's test command with the
+  // workflow's file and integration on, the typed inputs packed as JSON (DAEGON_Control ui LaunchWindow.tsx), so the
+  // builder does the same when the plug list has that command
+  const tester = plugs.get("control.test.run");
+  const testAt = tester && (tester.at || []).find((x) => /\{file/.test(x.path));
+
   function button(a) {
     const p = get(a.action);
     const method = ((p.at || []).find((x) => x.path === a.at) || {}).method || "POST";
+    const types = Object.fromEntries([...(a.form || []), ...(a.more || [])].map((id) => [id, get(id).type || "string"]));
     const run = { label: a.label, plug: p.id, runs: runs(p), danger: !!p.danger, piece: p.danger ? "button.danger" : "button",
-                  required: a.form || [], at: a.at || null, method, fills: a.fills || [] };
+                  required: a.form || [], at: a.at || null, method, types };
+    if (!run.at && String(p.source || "").startsWith("workflow:") && testAt) Object.assign(run, { at: testAt.path, method: testAt.method || "POST", viaTest: true });
     if (!(a.form || []).length && !(a.more || []).length) return run;
     const form = { label: a.label, form: true, piece: "form", says: p.says || "", inputs: (a.form || []).map((id) => field(id, a.picks)), actions: [run] };
     if ((a.more || []).length) {
@@ -68,9 +76,11 @@ export function screensFromBlueprint(blueprint, plugList) {
     out.actions = (node.actions || []).map(button);
     if (node.screen === "list") {
       out.meta = "list";
+      if (node.items_only) { out.itemsOnly = true; out.detailOf = "row"; }   // rows to see, nothing to open: each row's record shows in the detail panel
       const items = node.items || [];
       items.forEach((g) => out.children.push({ ...convert(g), rowPiece: g.screen === "menu" ? "menu.row" : "view.table" }));
       out.listAt = (node.reads || [])[0] ? node.reads[0].at : null;   // live: read this, one row per item
+      delete out.readAt;   // a list reads its rows (listAt), never itself as a record
       if (node.item) out.itemTemplate = convert(node.item);
       if (!items.length && node.item) {        // live items come from the gateway: one sample row shows the item screen
         const from = get(node.items_from);

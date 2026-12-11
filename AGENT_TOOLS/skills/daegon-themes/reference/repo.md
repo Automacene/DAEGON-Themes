@@ -20,16 +20,20 @@ DAEGON-Themes/
     scrub.mjs, scrub_repo.mjs  keep personal words out of the public repo
     yaml_io.mjs          reads and writes every YAML file
     local/               this machine's overrides and the personal words to scrub (ignored by git)
-  tests/                 the test suite: run.mjs and suites/ (see reference/testing.md); output/ (ignored by git)
+  tests/                 the test suite: run.mjs, suites/, lib/ (shared helpers), fixtures/ (made-up backends, recorded
+                         gateway answers, approved screenshots), scan_theme.mjs (scan a theme from elsewhere); output/ is
+                         ignored by git (see reference/testing.md)
+  .github/workflows/     tests.yml: the checks GitHub runs on every pull request and push
   AGENT_TOOLS/           only what an agent uses (Claude, Codex or another); its README.md is the agents' guide
     skills/, hooks/      copies of the master control daegon-themes, its three job skills, atomic-ui, skill-keeper,
                          and the skill_keeper and themes_router hooks
     sync_tools.mjs, mirrors.yaml  keep those copies the same as the originals in ~/.claude
   daegon_terminal/       one self-contained theme (folders below; format: reference/pipeline.md)
   daegon_<next>/         every further theme, each its own folder at the top
-  package.json           npm run all (the build and every test), test, test:quick, watch, preview...; one package: yaml
-  .claude/launch.json    tool settings: the one "themes-preview" server (node build/builder/serve.mjs 8787);
-                         how to use it: skill daegon-themes-run
+  package.json           npm run all (the build and every test), test, test:quick, watch, preview...; dependency yaml,
+                         devDependency playwright
+  .claude/launch.json    local tool settings, not in git (git ignores `.claude/`): the one "themes-preview" server
+                         (node build/builder/serve.mjs 8787); how to use it: skill daegon-themes-run
 ```
 - Every theme is its own folder at the TOP of the repo, never inside a `themes/` folder (The designer, 2026-12-10: "it gets
   its own dir/folder"). Named `daegon_<name>`, lowercase with underscores. The keeper checks both.

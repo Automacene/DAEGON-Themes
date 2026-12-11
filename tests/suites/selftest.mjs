@@ -5,18 +5,23 @@
 // never cry wolf. An untouched copy must pass. A test that can never fail proves nothing; one that fails on good work
 // gets ignored.
 import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { loadTheme } from "../lib/theme.mjs";
 import { finish as closeBrowser, stopServer } from "../lib/browser.mjs";
-import { noMock } from "../lib/daegon_data.mjs";
+import { noMock, noPlugList } from "../lib/daegon_data.mjs";
 export const name = "selftest";
 export const slow = true;
 export const once = true;   // the plants are written against daegon_terminal, the first theme
 
 const QUICK = ["atoms", "values", "levels", "template", "manifest", "inline", "builder", "security"];   // must all pass on an untouched copy
 const ALSO = ["contrast", "secrets", "behaviour", "visual"];   // judged by what a plant ADDS to the untouched copy's failures
+const OTHER = ["outputs", "code", "repo", "build"];   // judged only on the cases a plant names (its fifth item), so what the copy already fails never counts
+const NEEDS_OUTPUT = new Set(["behaviour", "visual", "outputs", "build"]);   // these read build/*/output/ of the scratch copy
+const CASE_OPTS = { build: { full: false } };   // build: only the compile and the current-check, not the whole pipeline
 const BROWSER = new Set(["behaviour", "visual"]);   // these need a scratch copy the test browser can serve
+const NAMED = new Set([...BROWSER, ...OTHER]);   // judged only on the plant's named cases
 const T = (f) => ["theme", f], B = (f) => ["repo", `build/builder/${f}`];
 const DO = (fn) => ["do", fn];   // a plant that is not a text edit (a link, a binary header, a mode): fn(themeDir)
 
@@ -113,12 +118,70 @@ const MUST_CATCH = [
   ["the entering motion on every move", B("navigate.js"), (s) => s.replace("else return;\n    e.preventDefault(); draw();", "else return;\n    entering = true; e.preventDefault(); draw();"), "behaviour", "entering motion"],
   ["the detail panel stuck on the first row", B("navigate.js"), (s) => s.replace("sel < rows().length ? rows()[sel] : null", "sel < rows().length ? rows()[0] : null"), "behaviour", "detail panel"],
   ["required fields not checked", B("navigate.js"), (s) => s.replace("if (empty.length) {", "if (false) {"), "behaviour", "required fields"],
-  ["a pick not filling its field", B("navigate.js"), (s) => s.replace("values[pick.setValue[0]] = pick.setValue[1]; ", ""), "behaviour", "pick field"],
+  ["a pick not filling its field", B("navigate.js"), (s) => s.replace("} else values[id] = v;", "} else { /* nothing */ }"), "behaviour", "pick field"],
+  // live data and commands (the audit of 2026-12-10): each fix undone, one at a time
+  ["a fixed screen not reading what it shows", B("navigate.js"), (s) => s.replace("} else if (node.readAt && node.value === undefined) {", "} else if (false) {"), "behaviour", "shows what it read"],
+  ["a list whose items open nothing left empty", B("navigate.js"), (s) => s.replace("(node.itemTemplate || node.itemsOnly)", "node.itemTemplate"), "behaviour", "open nothing shows its rows"],
+  ["a typed name not reaching the command's address", B("navigate.js"), (s) => s.replace("fillPathBy(pick.at, body, picked())", "fillPathBy(pick.at, {}, picked())"), "behaviour", "fills its part of the command's address"],
+  ["a workflow run with no address", B("from_blueprint.js"), (s) => s.replace('if (!run.at && String(p.source || "").startsWith("workflow:") && testAt)', "if (false)"), "behaviour", "through the gateway's test command"],
+  ["a command's answer thrown away", B("navigate.js"), (s) => s.replace("if (lastResult) { drawDetail(", "if (false) { drawDetail("), "behaviour", "gives back shows"],
+  ["a second pick replacing the first", B("navigate.js"), (s) => s.replace("if (pick.several && v) {", "if (false) {"), "behaviour", "picking two names"],
   ["reduced motion ignored in the browser", T("atoms/durations.css"), (s) => s.replace(/@media \(prefers-reduced-motion[\s\S]*$/, ""), "behaviour", "reduced motion"],
   ["the builder's test panel running off the screen", B("missing.css"), (s) => s.replace("max-height: calc(100vh - 24px); overflow-y: auto; overflow-wrap: anywhere; box-sizing: border-box;\n}", "}"), "behaviour", "stay inside the window"],
   // the look, pixel by pixel
   ["a spacing token changed by 2px", T("atoms/spacing.css"), (s) => s.replace("--space-sm: 8px;", "--space-sm: 10px;"), "visual", "'start'"],
   ["the center column 20px narrower", T("atoms/sizes.css"), (s) => s.replace("--size-column: 680px;", "--size-column: 660px;"), "visual", "'list'"],
+  // audit of 2026-12-10: rules that had no plant, or let a way of writing the mistake through
+  ["a negative size written raw", T("organisms/Menu.css"), (s) => s.replace("margin: 0;", "margin: -8px;"), "values"],
+  ["a negative size inside translateX()", T("organisms/Menu.css"), (s) => s + "\n.menu { transform: translateX(-10px); }\n", "values"],
+  ["a size with an upper-case unit", T("organisms/Menu.css"), (s) => s.replace("margin: 0;", "margin: 14PX;"), "values"],
+  ["a named colour (red)", T("organisms/Menu.css"), (s) => s + "\n.menu { color: red; }\n", "values"],
+  ["a named colour (black) in a border", T("organisms/Menu.css"), (s) => s + "\n.menu { border: var(--size-outline) solid black; }\n", "values"],
+  ["a named colour (white) written in capitals", T("organisms/Menu.css"), (s) => s + "\n.menu { background: WHITE; }\n", "values"],
+  ["a named colour (rebeccapurple)", T("organisms/Menu.css"), (s) => s + "\n.menu { outline-color: rebeccapurple; }\n", "values"],
+  ["theme.yaml without its title", T("theme.yaml"), (s) => s.replace(/^title: .*\n/m, ""), "manifest", "has 'title'"],
+  ["theme.yaml without its marks", T("theme.yaml"), (s) => s.replace(/^marks:\n(?:  .*\n|\n)+/m, ""), "manifest", "has 'marks'"],
+  ["a theme format the builder does not read", T("theme.yaml"), (s) => s.replace("format: 2", "format: 9"), "manifest", "format is one the builder reads"],
+  ["a component file that does not exist", T("theme.yaml"), (s) => s.replace("style: molecules/Rule.css", "style: molecules/RuleGone.css"), "manifest", "exists"],
+  ["a component's built JavaScript missing", DO((d) => rmSync(join(d, "generated", "organisms", "Button.js"))), null, "manifest", "TypeScript is built"],
+  ["the list of required pieces unreadable", ["repo", "build/check/required_components.yaml"], () => "{ not: [valid\n", "manifest", "required list"],
+  ["a class drawn by navigate.js that no component styles", B("navigate.js"), (s) => s + '\nexport const q = () => el("p", "unstyled-nav", "x");\n', "builder"],
+  ["a class set on the builder page that no component styles", B("index.html"), (s) => s.replace("</body>", '<div class="ghost-panel"></div>\n</body>'), "builder"],
+  ["a class added with classList by live.js that no component styles", B("live.js"), (s) => s + '\nexport const w = (e) => e.classList.add("ghost-state");\n', "builder"],
+  ["a style written on the builder's page", B("index.html"), (s) => s.replace("</body>", '<p style="color: red">x</p>\n</body>'), "inline"],
+  ["a style set from live.js", B("live.js"), (s) => s + "\nexport const v = (e) => { e.style.color = 'red'; };\n", "inline"],
+  ["a builder file gone", DO((d) => rmSync(join(d, "..", "build", "builder", "from_blueprint.js"))), null, "inline", "from_blueprint.js"],
+  ["a builder file gone (builder suite)", DO((d) => rmSync(join(d, "..", "build", "builder", "draw.js"))), null, "builder", "draw.js"],
+  // key material: every pattern, planted in a build output (each text is built from two halves, so this file never holds one whole)
+  ["a private key (RSA)", ["repo", "build/check/output/leak.txt"], () => "-----BEGIN RSA " + "PRIVATE KEY-----\nnot-a-real-key\n", "secrets"],
+  ["an SSH certificate", ["repo", "build/check/output/leak.txt"], () => "ssh-ed25519-cert-v01@" + "openssh.com AAAA" + "C".repeat(50) + "\n", "secrets"],
+  ["an SSH public key blob", ["repo", "build/check/output/leak.txt"], () => "ssh-ed25519 " + "AAAA" + "D".repeat(70) + "\n", "secrets"],
+  ["a DAEGON session value", ["repo", "build/check/output/leak.txt"], () => "X-Daegon-" + "Session: " + "abcdef0123456789abcdef0123\n", "secrets"],
+  ["a session token in JSON", ["repo", "build/check/output/leak.txt"], () => '{"to' + 'ken": "' + "e".repeat(30) + '"}\n', "secrets"],
+  ["a GitHub token", ["repo", "build/check/output/leak.txt"], () => "gh" + "p_" + "A1b2".repeat(9) + "\n", "secrets"],
+  // security: ways the audit found unplanted
+  ["a theme file marked executable", DO((d) => chmodSync(join(d, "molecules", "Mark.css"), 0o755)), null, "security", "plain, allowed, honest"],
+  ["a zero-width character in a stylesheet", T("molecules/Mark.css"), (s) => s + "\n/* a\u200bb */\n", "security", "no hidden characters"],
+  ["a meta refresh in the layout", T("templates/terminal/layout.html"), (s) => s.replace("<main ", '<meta http-equiv="refresh" content="0;url=x.html"><main '), "security", "no frame, plug-in"],
+  ["a srcdoc in the layout", T("templates/terminal/layout.html"), (s) => s.replace("<main ", '<main srcdoc="<b>x</b>" '), "security", "no frame, plug-in"],
+  ["an svg with a foreignObject", T("mockup/icon.svg"), () => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><foreignObject width="5" height="5"/></svg>\n', "security", "safe image"],
+  ["a CSS expression()", T("molecules/Mark.css"), (s) => s + "\n.x { width: expression(1); }\n", "security", "no outside address"],
+  ["a stylesheet too big to scan", T("molecules/Mark.css"), (s) => s + "\n/* padding */\n".repeat(80000), "security", "no hidden characters"],
+  ["a NUL byte hidden in a stylesheet", T("molecules/Mark.css"), (s) => s + "\n/* a\u0000b */\n", "security", "no hidden characters"],
+  // contrast: the parts and marks
+  ["a button border too dark to see", T("organisms/Button.css"), (s) => s.replace("solid var(--color-text-muted)", "solid var(--color-ground)"), "contrast", "reaches 3:1"],
+  ["two states shown by the same glyph", T("theme.yaml"), (s) => s.replace("waiting: '○ '", "waiting: '● '"), "contrast", "differ from each other"],
+  // template, atoms, levels
+  ["a template without its layout.css", DO((d) => rmSync(join(d, "templates", "terminal", "layout.css"))), null, "template", "has layout.html, layout.css and slots.yaml"],
+  ["a <script> in the layout", T("templates/terminal/layout.html"), (s) => s.replace(/<\/div>\s*$/, "<script>1</script></div>\n"), "template", "no script, style or handler"],
+  ["atoms/main.css importing a file that is not there", T("atoms/main.css"), (s) => s.replace('@import url("easings.css");\n', '@import url("easings.css");\n@import url("ghost.css");\n'), "atoms", "which exists"],
+  ["a component whose files are gone", T("theme.yaml"), (s) => s.replace("style: molecules/Rule.css", "style: molecules/RuleGone.css"), "levels", "files exist"],
+  // the repo-wide and build suites
+  ["a stale generated JavaScript (the .ts changed, not rebuilt)", T("organisms/Button.ts"), (s) => s + "\nexport const planted = 1;\n", "build", ["TypeScript builds", "generated JavaScript was current"]],
+  ["a duplicate plug id in the plug list", ["repo", "build/survey/output/daegon_plugs.yaml"], (s) => { const ids = [...s.matchAll(/^- id: .*$/gm)]; return s.replace(ids[1][0], ids[0][0]); }, "outputs", "is whole"],
+  ["a script that does not parse", ["repo", "build/check/zz_broken.mjs"], () => "export const = ;\n", "code", "zz_broken.mjs parses"],
+  ["a script that can fail and names no error code", ["repo", "build/check/zz_nocodes.mjs"], () => "// does a thing\nprocess.exit(1);\n", "code", "zz_nocodes.mjs names"],
+  ["a stray file at the top of the repo", ["repo", "stray_notes.txt"], () => "x\n", "repo", "stray_notes.txt"],
 ];
 // correct work that no suite may fail on
 const MUST_PASS = [
@@ -134,6 +197,10 @@ const MUST_PASS = [
   ["scroll-behavior in a component", [[T("organisms/Menu.css"), (s) => s + "\n.menu { scroll-behavior: smooth; overscroll-behavior: contain; }\n"]]],
   ["a code comment naming fetch", [[T("organisms/Button.ts"), (s) => s + "\n// never call fetch( or eval( here; a theme draws only\n"]]],
   ["a clean svg icon in the mockup", [[T("mockup/icon.svg"), () => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><defs><path id="a" d="M0 0h5v5z"/></defs><use href="#a"/></svg>\n']]],
+  ["colour words that carry no colour, a negative made from tokens, a quoted font name", [[T("organisms/Menu.css"), (s) => s + '\n.menu { background: transparent; border-color: currentColor; outline-color: inherit; margin-left: calc(-1 * var(--space-sm)); font-family: "Tan Pearl", monospace; animation-name: tan; }\n']]],
+  ["a class a component owns, drawn from navigate.js and live.js", [[B("navigate.js"), (s) => s + '\nexport const q2 = () => el("p", "says", "x");\nexport const q3 = (e) => e.classList.toggle("is-selected");\n'], [B("live.js"), (s) => s + '\nexport const w2 = (e) => e.querySelector(".row .caret");\n']]],
+  ["a .ts change that is rebuilt", [[T("organisms/Button.ts"), (s) => s + "\nexport const planted = 1;\n"], [DO((d) => spawnSync("node", ["build/components/build_components.mjs", d], { cwd: join(d, ".."), encoding: "utf8" })), null]], ["build"]],
+  ["a script that names its codes in its header", [[["repo", "build/check/zz_codes.mjs"], () => "// Errors: ZZ_E1 bad input\nprocess.exit(1);\n"]], ["code"]],
   ["text made easier to read", [[T("atoms/colors.css"), (s) => s.replace(/--color-text-muted:\s*#[0-9a-f]+/i, "--color-text-muted: #b0b0ab")]]],
 ];
 
@@ -141,10 +208,10 @@ export function cases(t) {
   // a scratch repo: build/ copied (with its outputs when the browser will draw from it), tools/ and tests/ linked, the
   // theme copied. The drive this runs on may report every file as executable; the copy is set to plain files first so
   // a planted executable stands out.
-  const fresh = (browser = false) => {
+  const fresh = (output = false) => {
     const dir = mkdtempSync(join(tmpdir(), "theme-selftest-"));
-    for (const d of ["tools", "tests", ...(browser ? ["node_modules"] : [])]) symlinkSync(join(t.repo, d), join(dir, d));
-    cpSync(join(t.repo, "build"), join(dir, "build"), { recursive: true, filter: (p) => browser || !/\/output(\/|$)/.test(p) });
+    for (const d of ["tools", "tests", ...(output ? ["node_modules"] : [])]) symlinkSync(join(t.repo, d), join(dir, d));
+    cpSync(join(t.repo, "build"), join(dir, "build"), { recursive: true, filter: (p) => output || !/\/output(\/|$)/.test(p) });
     cpSync(t.root, join(dir, t.name), { recursive: true });
     (function plain(d) { for (const n of readdirSync(d)) { const f = join(d, n), st = statSync(f); if (st.isDirectory()) plain(f); else chmodSync(f, 0o644); } })(join(dir, t.name));
     return dir;
@@ -153,8 +220,11 @@ export function cases(t) {
   // the failing case ids and problems of these suites on a scratch repo (only the cases whose about holds `only`)
   const failures = async (dir, suites, only = null) => {
     const theme = loadTheme(dir, t.name), out = [];
-    for (const s of suites) for (const c of await SUITES.get(s).cases(theme, { full: true })) {
-      if (c.warn || c.skip || (only && !c.about.includes(only))) continue;
+    for (const s of suites) for (const c of await SUITES.get(s).cases(theme, { full: true, ...CASE_OPTS[s] })) {
+      if (c.warn || c.skip) continue;
+      // `only` names the cases a plant must break: the cases whose about holds it (a list: any of them), so the other
+      // cases of a slow or repo-wide suite are not run at all
+      if (only && !(Array.isArray(only) ? only : [only]).some((o) => c.about.includes(o))) continue;
       const f = await c.check();
       if (f) out.push({ ...f, id: c.id, suite: s });
     }
@@ -181,28 +251,43 @@ export function cases(t) {
     finally { await drop(dir); }
   } });
   // a browser plant cannot be judged where its suite is skipped (no DAEGON, or CI for the approved looks)
-  const browserWhy = (suite) => BROWSER.has(suite) ? (noMock() || (suite === "visual" && process.env.CI ? "approved looks are made on the designer's machine" : null)) : null;
+  const browserWhy = (suite) => suite === "outputs" ? noPlugList() : BROWSER.has(suite) ? (noMock() || (suite === "visual" && process.env.CI ? "approved looks are made on the designer's machine" : null)) : null;
   for (const [what, where, change, suite, only] of MUST_CATCH) out.push({ id: `selftest.catches.${what}`, about: `the ${suite} suite catches ${what}${browserWhy(suite) ? ` (skipped: ${browserWhy(suite)})` : ""}`, skip: browserWhy(suite) || undefined, check: async () => {
-    const known = BROWSER.has(suite) ? new Set() : await baseline();
-    const dir = fresh(BROWSER.has(suite));
+    const known = NAMED.has(suite) ? new Set() : await baseline();
+    const dir = fresh(NEEDS_OUTPUT.has(suite));
     try {
       if (!plant(dir, where, change)) return { file: `${where[1]}`, line: 1, says: `could not plant '${what}': the text it changes is gone`, fix: "update this plant in tests/suites/selftest.mjs to the current text" };
       return (await failures(dir, [suite], only)).some((f) => !known.has(f.id)) ? null : { file: `tests/suites/${suite}.mjs`, line: 1, says: `the ${suite} suite did NOT catch ${what}`, fix: "tighten that suite's rule until it catches it" };
     } finally { await drop(dir); }
   } });
-  for (const [what, edits] of MUST_PASS) out.push({ id: `selftest.allows.${what}`, about: `no suite fails on ${what}`, check: async () => {
+  for (const [what, edits, extra = []] of MUST_PASS) out.push({ id: `selftest.allows.${what}`, about: `no suite fails on ${what}`, check: async () => {
     const known = await baseline();
-    const dir = fresh();
+    const dir = fresh(extra.some((x) => NEEDS_OUTPUT.has(x)));
     try {
       for (const [where, change] of edits) if (!plant(dir, where, change)) return { file: where[1], line: 1, says: `could not plant '${what}'`, fix: "update this plant in tests/suites/selftest.mjs" };
-      const f = (await failures(dir, [...QUICK, "contrast"])).filter((x) => !known.has(x.id));
+      const f = (await failures(dir, [...QUICK, "contrast", ...extra])).filter((x) => !known.has(x.id));
       return f.length ? { file: `tests/suites/${f[0].suite || "?"}.mjs`, line: 1, says: `a suite fails on correct work (${what}): ${f[0].says}`, fix: "loosen that rule: it must not fire on correct work" } : null;
     } finally { await drop(dir); }
+  } });
+  // the runner itself (tests/run.mjs), run as a child process on known input
+  const runner = (args) => { const r = spawnSync("node", [join(t.repo, "tests/run.mjs"), ...args, "--json"], { cwd: t.repo, encoding: "utf8", timeout: 120000 }); let j = null; try { j = JSON.parse(r.stdout.trim().split("\n").pop()); } catch { /* not JSON */ } return { status: r.status, j }; };
+  const bad = (says) => ({ file: "tests/run.mjs", line: 1, says, fix: "fix the runner (tests/run.mjs)" });
+  out.push({ id: "selftest.runner.unknown_theme_fails", about: "run.mjs --theme with a name that is not a theme fails with TS_E1 and exits 1", check: () => {
+    const { status, j } = runner(["--theme", "nope_not_a_theme", "--suite", "values"]);
+    return status === 1 && j && j.failed >= 1 && j.problems.some((p) => p.code === "TS_E1") ? null : bad(`run.mjs --theme nope_not_a_theme exited ${status} with ${j ? JSON.stringify(j.problems.map((p) => p.code)) : "no JSON"}, wanted exit 1 and TS_E1`);
+  } });
+  out.push({ id: "selftest.runner.empty_suite_noticed", about: "run.mjs says so when a selected suite made no cases (a slow suite under --quick)", check: () => {
+    const { j } = runner(["--quick", "--suite", "visual"]);
+    return j && j.notices && j.notices.some((n) => /visual/.test(n)) ? null : bad("run.mjs --quick --suite visual checked nothing and said nothing");
+  } });
+  out.push({ id: "selftest.runner.json_has_skips", about: "run.mjs --json carries skipped and the skips with their reasons", check: () => {
+    const { j } = runner(["--suite", "contract"]);
+    return j && typeof j.skipped === "number" && Array.isArray(j.skips) && j.skips.every((k) => k.reason) ? null : bad("run.mjs --json has no skipped count, or a skip with no reason");
   } });
   return out;
 }
 
 const SUITES = new Map();
-for (const s of [...QUICK, ...ALSO]) SUITES.set(s, await import(`./${s}.mjs`));
+for (const s of [...QUICK, ...ALSO, ...OTHER]) SUITES.set(s, await import(`./${s}.mjs`));
 
 export const finish = closeBrowser;   // the browser plants opened the test browser

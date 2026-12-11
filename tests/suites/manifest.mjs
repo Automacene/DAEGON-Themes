@@ -25,11 +25,16 @@ export function cases(t) {
     const built = `generated/${c.script.replace(/\.ts$/, ".js")}`;
     out.push({ id: `manifest.built.${c.name}`, about: `${c.name}'s TypeScript is built`, check: () => t.files.includes(built) ? null : fail(c.script, 1, `${c.script} has no built ${built}`, "run npm run components") });
   }
-  let required = [];
-  try { required = yamlIo.read(join(t.repo, "build", "check", "required_components.yaml")).components.map((x) => x.id); } catch { /* reported by the pipeline suite */ }
+  // the list of required pieces (build/check/required_components.yaml): if it cannot be read, that is ONE failing case,
+  // not a silent pass of every provides_required case below
+  let required = [], requiredWhy = null;
+  try { required = yamlIo.read(join(t.repo, "build", "check", "required_components.yaml")).components.map((x) => x.id); }
+  catch (e) { requiredWhy = String(e.message).split("\n")[0]; }
+  out.push({ id: "manifest.required_list", about: "the required list (build/check/required_components.yaml) can be read", check: () => requiredWhy || !required.length
+    ? fail("build/check/required_components.yaml", 1, `the list of required pieces cannot be read${requiredWhy ? `: ${requiredWhy}` : " (it is empty)"}, so 'provides' cannot be checked against it`, "fix that file (components: a list of { id: ... })") : null });
   for (const [piece, where] of Object.entries(m.provides || {})) {
     out.push({ id: `manifest.provides_required.${piece}`, about: `'${piece}' is a required piece`, check: () =>
-      !required.length || required.includes(piece) ? null : fail("theme.yaml", 1, `provides lists '${piece}', which is not a required piece`, "use an id from build/check/required_components.yaml") });
+      !required.length || required.includes(piece) ? null :   fail("theme.yaml", 1, `provides lists '${piece}', which is not a required piece`, "use an id from build/check/required_components.yaml") });
     out.push({ id: `manifest.provides_real.${piece}`, about: `'${piece}' points at something real`, check: () => {
       const target = String(where).split(/[\s(+]/)[0];
       const ok = /^(marks|danger|navigation|controls)\./.test(target) || target.startsWith("danger.") ||

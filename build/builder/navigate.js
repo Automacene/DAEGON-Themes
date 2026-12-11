@@ -12,7 +12,7 @@
 // focus go there, never in the view: on a list, the row the selection is on (its record from the list read, else read
 // from the item's path); on an item's own screen, its facts beside its buttons. The view keeps rows, buttons and forms.
 import { drawDetail, drawKeys, drawPath, drawReply, drawScreen, missingOn } from "./draw.js";
-import { factsOf, fillPath, nameOf, oneRecord, stateOf } from "./live.js";
+import { factsOf, fillPath, fillPathBy, nameOf, oneRecord, stateOf, typedValue } from "./live.js";
 
 const DOUBLE_BACK_MS = 400;   // two backs within this many milliseconds go to the start
 
@@ -25,6 +25,7 @@ export function startNavigator(slots, data, theme, onMissing = () => {}, live = 
   const detailCache = new Map();   // item path -> record read for the detail panel; cleared whenever a list is read again
   let detailFor = null, detailTimer = null;
   let entering = false, enterTimer = null;   // a screen just opened: the view is marked is-entering for a moment
+  let lastResult = null;   // what the last command gave back, shown in the detail panel until the selection moves
   const NOT_CONNECTED = "its facts show here when the gateway is connected";
 
   const here = () => trail[trail.length - 1];
@@ -47,7 +48,7 @@ export function startNavigator(slots, data, theme, onMissing = () => {}, live = 
   // pointing only moves the highlight: a redraw here would replace the element under the mouse and lose the click
   function point(idx) {
     if (idx === sel) return;
-    stopTyping();
+    stopTyping(); lastResult = null;
     sel = idx;
     slots.view.querySelectorAll(".row, .field, .more, .btn").forEach((e, i) => e.classList.toggle("is-selected", i === sel));
     showSelected();
@@ -57,6 +58,7 @@ export function startNavigator(slots, data, theme, onMissing = () => {}, live = 
   // the detail panel: what the item in focus is (information only; its buttons stay in the view)
   function showDetail() {
     if (!slots.detail) return;
+    if (lastResult) { drawDetail(slots.detail, lastResult, theme); return; }
     const node = here();
     if (node.detailOf === "self" && node.value !== undefined) {
       drawDetail(slots.detail, { label: String(node.value), state: node.state, record: live ? node.record || null : null,
@@ -104,7 +106,8 @@ export function startNavigator(slots, data, theme, onMissing = () => {}, live = 
   function draw() {
     slots.view.replaceChildren();
     drawPath(slots.path, trail, theme.marks, up);
-    drawScreen(slots.view, here(), sel, armed, theme, values, point, (i) => { sel = i; choose(); }, Boolean(slots.detail));
+    // an item's facts go in the detail panel; a view's own facts are what the view is about, so they stay in it
+    drawScreen(slots.view, here(), sel, armed, theme, values, point, (i) => { sel = i; choose(); }, Boolean(slots.detail) && here().detailOf === "self");
     drawReply(slots.reply, replyText, theme.marks);
     if (entering) {   // only when a screen opens, never on a move inside it, so nothing replays while you move
       entering = false;
@@ -123,15 +126,19 @@ export function startNavigator(slots, data, theme, onMissing = () => {}, live = 
   async function fill(node) {
     if (!live) return;
     try {
-      if (node.listAt && node.itemTemplate && !node.knownItems) {
+      if (node.listAt && (node.itemTemplate || node.itemsOnly) && !node.knownItems) {
         const fixed = (node.children || []).filter((c) => !c.sample && !c.liveRow);
         const recs = await live.read(fillPath(node.listAt, picked()));
         const list = Array.isArray(recs) ? recs : [];
         detailCache.clear();
-        node.children = [...list.map((rec) => ({ ...structuredClone(node.itemTemplate), label: nameOf(rec), value: nameOf(rec),
-          record: rec && typeof rec === "object" ? rec : null,
-          state: stateOf(rec), meta: typeof rec === "object" && rec.state ? rec.state : "", rowPiece: "view.table", liveRow: true })), ...fixed];
+        node.children = [...list.map((rec) => rowOf(rec, node.itemTemplate)), ...fixed];
         if (!list.length) node.says = (node.says || "").replace(/ Nothing here yet\.$/, "") + " Nothing here yet.";
+      } else if (node.readAt && node.value === undefined) {   // a view: what it shows, a record's facts or a list's rows
+        const got = await live.read(fillPath(node.readAt, picked()));
+        const fixed = (node.children || []).filter((c) => !c.liveRow);
+        if (Array.isArray(got)) { node.facts = []; node.children = [...got.map((rec) => rowOf(rec, null)), ...fixed]; node.detailOf ||= "row"; }
+        else { node.facts = factsOf(got); node.children = fixed; node.record = got && typeof got === "object" ? got : null; }
+        if (Array.isArray(got) ? !got.length : !node.facts.length) node.says = (node.says || "").replace(/ Nothing here yet\.$/, "") + " Nothing here yet.";
       } else if (node.readAt && node.value !== undefined) {
         const rec = oneRecord(await live.read(fillPath(node.readAt, picked())));
         node.facts = factsOf(rec);
@@ -142,13 +149,22 @@ export function startNavigator(slots, data, theme, onMissing = () => {}, live = 
     } catch (e) { replyText = e.message; }
   }
 
+  // one row of a live list: it opens the item's screen when there is one; otherwise it is there to see (its record
+  // shows in the detail panel)
+  function rowOf(rec, template) {
+    const base = template ? structuredClone(template) : { info: true };
+    return { ...base, label: nameOf(rec), value: nameOf(rec), record: rec && typeof rec === "object" ? rec : null,
+      state: stateOf(rec), meta: typeof rec === "object" && rec && rec.state ? rec.state : "", rowPiece: "view.table", liveRow: true };
+  }
+
   async function down(next) {
     if (trail.includes(next)) { replyText = "already on this path"; draw(); return; }
     stopTyping();
     cursor[trail.length - 1] = sel;
     trail.push(next); sel = 0; armed = null; replyText = "";
     entering = true;
-    if (live && (next.listAt || next.value !== undefined)) { replyText = "reading…"; draw(); replyText = ""; await fill(next); }
+    lastResult = null;
+    if (live && (next.listAt || next.readAt)) { replyText = "reading…"; draw(); replyText = ""; await fill(next); }
     draw();
   }
 
@@ -157,8 +173,14 @@ export function startNavigator(slots, data, theme, onMissing = () => {}, live = 
     if (!pick) return;
     if (pick.field) { chooseField(pick); return; }
     if (sel < rows().length && pick.setValue) {        // a choice or a picked item: it fills its field, then back up
-      values[pick.setValue[0]] = pick.setValue[1]; up(trail.length - 2); return;
+      const [id, v] = pick.setValue;
+      if (pick.several && v) {                          // a field of several names: each pick adds one (picking it again takes it out)
+        const now = String(values[id] || "").split(",").map((x) => x.trim()).filter(Boolean);
+        values[id] = (now.includes(v) ? now.filter((x) => x !== v) : [...now, v]).join(", ");
+      } else values[id] = v;
+      up(trail.length - 2); return;
     }
+    if (sel < rows().length && pick.info) return;     // a row to see, nothing to open: its record is in the detail panel
     if (sel < rows().length) { down(pick); return; }   // a row: its screen
     if (pick.opens) { down(pick.opens); return; }      // a button with a form, or "more options"
     const label = (id) => (id.split(".input.")[1] || id).replace(/_/g, " ");
@@ -173,13 +195,17 @@ export function startNavigator(slots, data, theme, onMissing = () => {}, live = 
     const mine = pick.plug.replace(/\.run$/, ".input.");
     const given = Object.keys(values).filter((id) => values[id] && id.startsWith(mine));
     if (live && pick.at) {
-      const body = Object.fromEntries(given.map((id) => [id.split(".input.")[1], values[id]]));
-      const names = [...picked(), ...given.filter((id) => /\.input\.names$/.test(id)).map((id) => values[id])];
+      // every value as its command expects it (live.js typedValue); a value named like one of the path's {params}
+      // fills that part of the path, the items picked on the way down fill the rest in order
+      const body = Object.fromEntries(given.map((id) => [id.split(".input.")[1], typedValue(values[id], (pick.types || {})[id])]));
+      const send = pick.viaTest ? { integration: true, input: JSON.stringify(body) } : body;   // a workflow: through the gateway's test command
       replyText = `running: ${pick.runs}…`; draw();
       try {
-        const res = await live.run(pick.method || "POST", fillPath(pick.at, names), body);
-        replyText = `done: ${res.result || pick.runs}`;
-        for (const n of trail) if (n.value !== undefined || n.listAt) await fill(n);   // what changed shows at once
+        const res = await live.run(pick.method || "POST", fillPathBy(pick.at, body, picked()), send);
+        const out = res && res.result;
+        replyText = typeof out === "string" && out !== "done" ? `${pick.label}: ${out}` : `done: ${pick.label}`;
+        if (out && typeof out === "object") lastResult = { label: `${pick.label}: what it gave back`, record: Array.isArray(out) ? { items: out } : out };
+        for (const n of trail) if (n.readAt || n.listAt) await fill(n);   // what changed shows at once
       } catch (e) { replyText = e.message; }
       draw(); return;
     }
@@ -189,7 +215,8 @@ export function startNavigator(slots, data, theme, onMissing = () => {}, live = 
   // a field: a choice or a pick opens its list one level down; yes/no flips; anything else starts typing
   async function chooseField(f) {
     if (f.choices) {
-      down({ label: f.label.toLowerCase(), children: f.choices.map((c) => ({ label: String(c), setValue: [f.id, String(c)], rowPiece: "menu.row" })) });
+      const none = f.required ? [] : [{ label: "none", setValue: [f.id, ""], rowPiece: "menu.row" }];   // an optional choice can be emptied again
+      down({ label: f.label.toLowerCase(), children: [...f.choices.map((c) => ({ label: String(c), setValue: [f.id, String(c)], rowPiece: "menu.row" })), ...none] });
     } else if (f.pickFrom) {
       const node = { label: `pick from ${f.pickFrom}`, says: `The ${f.pickFrom} are listed here when the gateway is connected; picking one fills ${f.label.toLowerCase()}.` };
       if (live) {
@@ -197,7 +224,8 @@ export function startNavigator(slots, data, theme, onMissing = () => {}, live = 
         try {
           const recs = await live.read(f.pickFrom);
           node.says = `Picking one fills ${f.label.toLowerCase()}.`;
-          node.children = (Array.isArray(recs) ? recs : []).map((rec) => ({ label: nameOf(rec), setValue: [f.id, nameOf(rec)], state: stateOf(rec),
+          const several = /^(list|array)$/.test(f.type || "");   // a field of several names: each pick adds one
+          node.children = (Array.isArray(recs) ? recs : []).map((rec) => ({ label: nameOf(rec), setValue: [f.id, nameOf(rec)], several, state: stateOf(rec),
             meta: typeof rec === "object" && rec.state ? rec.state : "", rowPiece: "view.table" }));
         } catch (e) { node.says = e.message; }
       }
@@ -232,6 +260,7 @@ export function startNavigator(slots, data, theme, onMissing = () => {}, live = 
       if (keys.move_down.includes(e.key) || keys.move_up.includes(e.key)) stopTyping();   // up or down stops typing, then moves
       else return;
     }
+    if ([...keys.move_down, ...keys.move_up, ...keys.back].includes(e.key)) lastResult = null;   // a result shows until the next move
     if (keys.move_down.includes(e.key) && n) sel = (sel + 1) % n;
     else if (keys.move_up.includes(e.key) && n) sel = (sel - 1 + n) % n;
     else if (keys.choose.includes(e.key)) { e.preventDefault(); choose(); return; }

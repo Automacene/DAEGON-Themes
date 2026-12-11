@@ -32,8 +32,8 @@ The first theme: DAEGON Control as a centered terminal menu. Nothing crazy.
   reply and keys, a left panel and the right detail panel; brand slots made ready but not placed), `layout.css`
   (places regions only), `slots.yaml` (what each slot accepts).
 - `types/shared.ts`: the TypeScript interfaces Button.ts imports (Marks, Handlers).
-- `generated/`: the JavaScript built from the TypeScript (`node AGENT_TOOLS/builder/build_components.mjs
-  daegon_terminal`); never edited.
+- `generated/`: the JavaScript built from the TypeScript (`node build/components/build_components.mjs
+  daegon_terminal`, or `npm run components`); never edited.
 See it drawn with the real app: `npm run preview`, then `http://localhost:8787/build/builder/?theme=daegon_terminal`.
 Check it: `npm test` (or `npm run watch` while designing).
 
@@ -85,3 +85,5 @@ Open it through the preview server: `http://localhost:8787/daegon_terminal/mocku
   input's states, Facts owns its stacked variant); reduced motion moved to durations.css; the number field's width is
   a token. The live app's look is unchanged (13 elements x 16 properties compared before and after); the components
   sheet now loads all 45 component files, so it matches the app. Tests: all pass.
+- 2026-12-10 (current state): Check passes 42 of 42 required pieces, all test suites pass, and the theme meets WCAG AA
+  (dim text `#797975`, lines `#5e5e5b`).

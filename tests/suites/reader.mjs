@@ -15,7 +15,9 @@ const CASES = [
   ["@keyframes are known and their steps marked", "@keyframes fade { from { opacity: 0; } to { opacity: 1; } }", (r) => eq(r.keyframes, ["fade"]) && r.rules.length === 2 && r.rules.every((x) => x.inKeyframes)],
   ["a rule inside @media knows it", "@media (prefers-reduced-motion: reduce) { :root { --d: 0ms; } }", (r) => r.rules.length === 1 && /reduced-motion/.test(r.rules[0].at)],
   ["a rule after @media is outside it", "@media (x) { .a { color: red; } }\n.b { color: blue; }", (r) => r.rules[1].selector === ".b" && r.rules[1].at === null],
-  ["a value with a colon inside", ".a { background: url(data:image/png;base64,AA); }", (r) => r.rules[0].decls[0][0] === "background"],
+  ["a value with a colon inside (the property name)", ".a { background: url(data:image/png;base64,AA); }", (r) => r.rules[0].decls[0][0] === "background"],
+  // a ';' inside brackets or quotes is part of the value (the reader's limit found by the audit of 2026-12-10, fixed)
+  ["a value with a ';' inside url() (the whole value)", ".a { background: url(data:image/png;base64,AA); }", (r) => r.rules[0].decls[0][1] === "url(data:image/png;base64,AA)"],
   ["several selectors", ".a, .b .c { color: red; }", (r) => r.rules[0].selector === ".a, .b .c"],
   ["classes and which start their part", null, () => eq(classesIn(".a.b .c, .d").map((k) => [k.name, k.base]), [["a", true], ["b", false], ["c", false], ["d", true]])],
   ["the subject of a selector part", null, () => subjectOf(".row.is-selected .caret") === "caret" && subjectOf(".a > .b") === "b" && subjectOf(".a") === "a"],
@@ -23,7 +25,7 @@ const CASES = [
 ];
 
 export function cases() {
-  return CASES.map(([what, css, ok]) => ({ id: `reader.${what}`, about: `the CSS reader handles ${what}`, check: () => {
+  return CASES.map(([what, css, ok, warn]) => ({ id: `reader.${what}`, warn: warn || undefined, about: `the CSS reader handles ${what}`, check: () => {
     let r;
     try { r = css === null ? null : read(css); } catch (e) { return { file: "tests/lib/css.mjs", line: 1, says: `the CSS reader crashed on ${what}: ${e.message}`, fix: "fix the reader" }; }
     return ok(r) ? null : { file: "tests/lib/css.mjs", line: 1, says: `the CSS reader got ${what} wrong`, fix: "fix the reader; every suite reads CSS through it" };

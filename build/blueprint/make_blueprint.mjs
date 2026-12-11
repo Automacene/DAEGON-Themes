@@ -2,13 +2,17 @@
 //   node build/blueprint/make_blueprint.mjs
 // Reads only, writes one file:
 //   build/survey/output/daegon_plugs.yaml   every plug Survey found, each command with where it sits (`at`)
-//   build/blueprint/sources/groups.yaml     only the order and headings of the top-level screens, plain labels, and the
-//                                           workflow groups
+//   build/blueprint/sources/groups.yaml     only the five named groups (system, runtime, activity, access, tools) with
+//                                           the top-level screens each holds and their order, plain labels, and the
+//                                           workflow groups; never heading rows
 //   -> build/blueprint/output/daegon_control.blueprint.yaml
 // The arrangement comes from the backend alone (The designer, 2026-12-10: "I get bare backend code... we don't have reference
 // UIs to go off of"): things.mjs reads the tree of things the commands declare, screens.mjs turns it into lists,
-// items, buttons and forms by four rules (see its header). Our workflow files are the known items of the workflows
+// items, buttons and forms by five rules (see its header), and organize.mjs, the third stage, keeps a form only where
+// a button acts on its item, adds something or picks every field from a list, and builds all commands. Our workflow files are the known items of the workflows
 // list, each with its Run button and its inputs as the form behind it.
+// Flags (the tests use them): --plugs FILE (another plug list), --out FILE (write there), --groups FILE (another
+// groups file).
 // Deterministic: fixed orders, sorted names, no time inside. It never names a theme or a template.
 // Errors: BP_E1 a source file is missing or not YAML, BP_E2 the plug list is not a DAEGON app's (refused).
 import { createHash } from "node:crypto";

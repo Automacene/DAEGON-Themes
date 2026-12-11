@@ -344,3 +344,19 @@ Every decision, finding and lesson, dated, moved out of SKILL.md to keep it shor
   tests/fixtures/themes/daegon_plain was deleted (git rm, so it stays in history) with its screenshots, the builder's
   ?in=tests, Check's --theme-dir and the runner's fixture-theme list. Only daegon_terminal is tested. Never add a test
   theme without asking.
+- 2026-12-11: the designer: "go through again and make sure nothing is missing and that the builder and tests are
+  all doing literally what theyre supposed to". Four audits (builder vs blueprint, every test, a key-driven crawl of
+  177 screens, docs vs code). Builder fixed (navigate.js, live.js, from_blueprint.js, tree_handler.mjs): a name typed
+  for a path part now fills it (fillPathBy: by name, then picked items in order; 27 of 45 all-commands entries were
+  sending to services/:stop and the like); values sent as their real types (typedValue: yes/no, numbers, lists,
+  records); view screens read and show what they read (99 had shown only their sentence); a command's answer shows
+  in the detail panel until the next move; item-only lists (functions) show their rows; several-name fields take
+  more than one pick; an optional choice can be set back to none; workflows run through the gateway's test command
+  with integration on and the inputs as JSON, as DAEGON Control's LaunchWindow does (they only said "would run");
+  BL_E8 for "gateway cannot be reached" (BL_E6 meant two things). The crawl's deploy finding was its own earlier
+  pick, not a bug. Docs and headers corrected (~30 files); tests hardened by a helper (values regex, silent passes,
+  unknown theme, plants for unproven rules).
+- 2026-12-11: The reviewer's heads-up on a path-addressable JSON/YAML tree for all of DAEGON recorded in gaps.md (what each path should describe so Survey can read the tree directly).
+- 2026-12-10: the path-tree answer also written as NOTES/2026-12-10_Path_Tree_Interface.md (asked for as a note).
+- 2026-12-10: audit follow-up. Six browser behaviour cases for the builder fixes (view facts, item-only rows, typed name in the address, workflow via test, answer in the detail panel, several picks), each with a selftest plant that undoes its fix (all caught). tests/lib/css.mjs keeps ';' inside brackets and quotes (url(data:...;base64,...) read whole; the reader's warning case is now real). The test-hardening helper's 14 suite fixes integrated (48 new plants).
+- 2026-12-10: danger_armed screenshot re-approved by the designer (the stack screen now shows its facts above the buttons).

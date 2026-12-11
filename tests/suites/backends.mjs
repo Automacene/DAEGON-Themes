@@ -455,7 +455,8 @@ export function cases() {
   const golden = existsSync(GOLDEN) ? yamlIo.read(GOLDEN) : null;
   for (const [key, rel, word] of [["plug_list", REAL_PLUGS, "plug list"], ["blueprint", REAL_BP, "blueprint"]]) {
     const file = join(REPO, rel);
-    out.push({ id: `backends.golden.${key}`, about: `the real ${word} is the one that was approved`, skip: !existsSync(file), check: () => {
+    const missing = !existsSync(file) && `the real ${word} (${rel}) is not on this machine: ${key === "plug_list" ? "Survey makes it where DAEGON is installed" : "npm run all makes it"}`;
+    out.push({ id: `backends.golden.${key}`, about: `the real ${word} is the one that was approved${missing ? ` (skipped: ${missing})` : ""}`, skip: missing || undefined, check: () => {
       const approved = golden && golden[key] && golden[key].sha1;
       if (approved && approved === sha1(file)) return null;
       return fail(rel, 1, `the plug list (or blueprint) changed since it was approved; if the change is intended, run node tests/suites/backends.mjs --approve (${word}${approved ? "" : ", nothing approved yet"})`,

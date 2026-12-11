@@ -3,7 +3,7 @@
 // are the bugs found on 2026-12-10 against the real gateway: a container with no heartbeat comes as service: null
 // (its name must fall back to its container), and a read of one item answers a list holding it (services/<name>
 // answers [record], an empty list when there is no record).
-import { factsOf, fillPath, nameOf, oneRecord, stateOf } from "../../build/builder/live.js";
+import { factsOf, fillPath, fillPathBy, nameOf, oneRecord, stateOf, typedValue } from "../../build/builder/live.js";
 export const name = "units";
 
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -23,6 +23,17 @@ const CASES = [
   ["a filled value is made safe for a path", () => fillPath("files/{file}", ["a b/c"]) === "files/a%20b%2Fc"],
   ["facts keep plain values and count lists", () => eq(factsOf({ a: 1, b: "", c: [1, 2], d: { x: 1 } }), [["a", "1"], ["b", "-"], ["c", "2 items"]])],
   ["facts of a list are none", () => eq(factsOf([1, 2]), [])],
+  // found by the audit of 2026-12-10: a name typed in a form never reached the command's path, and every value was sent as text
+  ["a path part is filled by the name typed for it", () => fillPathBy("secrets/{name}", { name: "api_key" }, []) === "secrets/api_key"],
+  ["a typed name fills its part, the picked item the rest", () => fillPathBy("networks/{network}/members/{member}", { member: "m1" }, ["net1"]) === "networks/net1/members/m1"],
+  ["several names fill one part, joined by commas", () => fillPathBy("services/{names[]}:deploy", { names: ["a", "b"] }, []) === "services/a%2Cb:deploy"],
+  ["an empty typed name falls back to the picked item", () => fillPathBy("services/{service}:stop", { service: "" }, ["notes_core"]) === "services/notes_core:stop"],
+  ["yes and no are sent as true and false", () => typedValue("yes", "bool") === true && typedValue("no", "boolean") === false],
+  ["a whole number is sent as a number", () => typedValue("5", "integer") === 5 && typedValue("5", "int") === 5],
+  ["a decimal is sent as a number", () => typedValue("2.5", "float") === 2.5],
+  ["a list typed a, b is sent as a list", () => eq(typedValue("a, b", "list"), ["a", "b"]) && eq(typedValue("", "array"), [])],
+  ["a record typed k=v is sent as a record", () => eq(typedValue("k=v, x=1", "object"), { k: "v", x: "1" })],
+  ["text that is not its type is sent as typed", () => typedValue("five", "integer") === "five"],
 ];
 
 export function cases() {

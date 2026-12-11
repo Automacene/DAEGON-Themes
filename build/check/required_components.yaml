@@ -1,8 +1,6 @@
-# The pieces every theme must provide, from the kinds of information DAEGON shows. needed_by: what in the plug list or
-# the blueprint needs the piece (Check counts it).
 # The pieces every DAEGON theme must provide, because of the information DAEGON shows. Check counts how many plugs
-# need each one (from the plug list) and fails a theme whose theme.json "provides" lacks a required piece. Each
-# 'needed_by' says which plugs need it: shapes (input or readout), result views (from the gateway catalog), action
+# or blueprint screens need each one and fails a theme whose theme.yaml "provides" lacks a required piece. Each
+# 'needed_by' says what needs it: shapes (input or readout), result views (from the gateway catalog), action
 # kinds, or 'always'. Breakdown and reasons: NOTES/2026-12-10_Mandatory_Components.md.
 version: 2
 components:

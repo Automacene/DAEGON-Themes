@@ -20,7 +20,8 @@ export function makeTreeHandler(connection) {
     }
     try {
       const data = await connection.tree(req.method, decodeURIComponent(path.slice("/tree/".length)), body);
-      send(200, req.method === "GET" ? data : { ...data, result: typeof data.result === "string" ? data.result : (data.result ? "done" : "done") });
+      // an action's outcome as the gateway gave it: a word, or a record or list the builder shows in its detail panel
+      send(200, req.method === "GET" ? data : { ...data, result: data.result ?? "done" });
     } catch (e) {
       send(e.status || 502, { error: e.message });
     }

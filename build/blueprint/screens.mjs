@@ -1,4 +1,4 @@
-// Turn the tree of things (things.mjs) into screens, by four rules that hold for any backend (The designer, 2026-12-10:
+// Turn the tree of things (things.mjs) into screens, by five rules that hold for any backend (The designer, 2026-12-10:
 // "this needs to work for any new backend we receive"):
 // 1. The things become the menu: each top-level word of the tree is a screen.
 // 2. Reads become what you see: a read of a whole list makes a LIST screen (you pick an item from it); a read of one
@@ -14,9 +14,9 @@
 //    of one item fills the DETAIL panel, never the center. A list names it as `detail` (the item in focus, the row the
 //    selection is on, is read and shown beside the list) and so does an item screen (its own facts beside its buttons).
 //    The center keeps only rows, buttons and forms.
-// Screen fields: label, screen (list, item, view), path, reads, actions, children (fixed parts), item (the screen
-// for one picked item, on a list), items_from (the read that lists the items), detail (the read the detail panel
-// shows).
+// Screen fields: label, screen (menu, list, item, view), path, reads, actions, children (fixed parts), item (the
+// screen for one picked item, on a list), items_from (the read that lists the items), detail (the read the detail
+// panel shows), menu, group, all_commands, picked (set by make_blueprint.mjs and organize.mjs, not by these rules).
 import { paramsIn } from "./things.mjs";
 
 export const singular = (w) => (w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w);

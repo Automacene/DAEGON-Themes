@@ -33,7 +33,7 @@ made-up data, else to none. The status line says which.
 | Folder | What it holds |
 |---|---|
 | `build/survey/` | Survey: reads the app's workflow files, service specs and the gateway's command catalog; writes the plug list |
-| `build/blueprint/` | the blueprint maker: the whole app from the plug list alone, by rules that hold for any backend (lists in the center, an item's facts in the detail panel, actions as buttons where they act, forms only behind a button); `sources/groups.yaml` (order), `sources/brand.yaml` (the app's brand: product, maker line, logo) |
+| `build/blueprint/` | the blueprint maker: the whole app from the plug list alone, by rules that hold for any backend (lists in the center, an item's facts in the detail panel, actions as buttons where they act); `organize.mjs` keeps a form only where a button acts on its item, adds something (add, deploy, join) or picks every field from a list, and moves other typing buttons to tools / all commands; `sources/groups.yaml` (five named groups: system, runtime, activity, access, tools, and their order), `sources/brand.yaml` (the app's brand: product, maker line, logo) |
 | `build/check/` | Check: the plug list is the checklist; every plug placed and wired, navigation a tree, the theme's template and required components present; writes `output/to_build.yaml`, the components a theme still has to make |
 | `build/components/` | checks and builds a theme's TypeScript components |
 | `build/builder/` | draws the app from the blueprint in any theme, marks missing components, shows the last test run; `serve.mjs` is the preview server |
@@ -74,7 +74,7 @@ plain words, and how to fix it; `tests/output/report.md` has the full list.
 | secrets | no key, signature or session in any file, build output or test output; the connection code never prints one |
 | backends | seven made-up backends, each built into a blueprint and held to what it must be; the real blueprint held to an approved hash |
 | contract | the mock gateway answers in the same shape as the real one (recorded, scrubbed answers) |
-| behaviour | the app in a real browser, driven with the theme's keys: moving, back, double back, fields, required fields, picks, danger, the detail panel, motion, speed with 1000 rows |
+| behaviour | the app in a real browser, driven with the theme's keys: moving, back, double back, fields, required fields, picks, danger, the detail panel, motion, speed with 1000 rows, live data shown, typed names in addresses, workflow runs, answers shown, several picks |
 | visual | six screens per theme compared pixel by pixel with the approved look (`--approve` after looking) |
 | webkit | the same layout in WebKit (Safari, a macOS window) as in Chromium |
 | reader, units, code, repo | unit tests of the CSS reader and the builder's data helpers; every script parses; the repo layout and privacy |

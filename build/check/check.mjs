@@ -7,13 +7,15 @@
 // Writes check/output/report.md and check/output/to_build.yaml (the pieces the theme still has to make, with where
 // each is needed: send it to the agent, it builds them, then rebuild and check again). Exit code 1 when something failed.
 // Checks, each PASS or FAIL with the ids involved:
-//   placed      every command sits once at each tree path it declares; every workflow's Run once; every input and
-//               readout on an entry of its own command
+//   placed      every command sits once at each tree path it declares, or has moved to all commands (organize.mjs)
+//               and then sits exactly once there; every workflow's Run once; every input and readout on an entry of
+//               its own command
 //   known       every plug id the blueprint names exists in the checklist
 //   wired       every input on an entry feeds that entry's command; every readout follows it
 //   tree        one home per screen, no screen inside itself, no line that leaves its chain (no jumps or links)
 //   picks       nothing is typed that a pick fills: no form field named like a param on the way down; a read never
-//               has a form; no screen shows a field outside the form behind a button
+//               has a form; no screen shows a field outside the form behind a button. Inside all commands nothing is
+//               filled by a pick, so every field there is typed
 //   template    the theme's template has a slot that draws every kind of screen the blueprint has
 //   panels      information beside the work: when the blueprint names a `detail` read (a list's item in focus, an
 //               item's own facts), the template has a `detail` slot to show it in; without one the facts would crowd

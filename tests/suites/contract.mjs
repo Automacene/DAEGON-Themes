@@ -91,7 +91,7 @@ function checkOne(fx, answer, L) {
   const a = helpers(L, fx.body, itemRead), b = helpers(L, answer.body, itemRead);
   const unnamed = (h) => h.names.filter((n) => n === "?").length;
   if (unnamed(a) === 0 && unnamed(b)) return { file: "tools/mock_gateway/seed.yaml", line: 1, says: `the builder cannot name ${unnamed(b)} of the mock's items for ${fx.path} (nameOf gives "?") though it names the gateway's`, fix: "give the mock's items the naming key the gateway's have (service, name, id, pick, file, version or container)" };
-  if (unnamed(a)) return { file: "build/builder/live.js", line: 13, says: `nameOf gives "?" for ${unnamed(a)} real record(s) of ${fx.path}`, fix: "add the key that names these records to KEYS in build/builder/live.js" };
+  if (unnamed(a)) return { file: "build/builder/live.js", line: keysLine(), says: `nameOf gives "?" for ${unnamed(a)} real record(s) of ${fx.path}`, fix: "add the key that names these records to KEYS in build/builder/live.js" };
   if (itemRead && (a.record === null) !== (b.record === null)) return fail(`oneRecord finds ${a.record === null ? "no record" : "a record"} in the gateway's answer for ${fx.path} and ${b.record === null ? "none" : "one"} in the mock's`, "make the mock answer the same list-or-record shape, empty when there is no item");
   if (a.one && b.one && ((a.one.state === null) !== (b.one.state === null) || (a.one.facts > 0) !== (b.one.facts > 0))) return fail(`the builder reads state ${a.one.state} and ${a.one.facts} facts from the gateway's ${fx.path} but state ${b.one.state} and ${b.one.facts} from the mock's`, "give the mock's record a 'state' string and plain-valued fields like the gateway's");
   return null;
@@ -121,6 +121,10 @@ export function cases(t) {
   const out = [];
   if (!fx.length) return [{ id: "contract.fixtures", about: "the recorded gateway answers exist", check: () => ({ file: "tests/fixtures/gateway/record.mjs", line: 1, says: "no recorded gateway answers in tests/fixtures/gateway/real/", fix: "run: node tests/fixtures/gateway/record.mjs (the real gateway must be running)" }) }];
   const paths = fx.map((f) => f.path);
+  // an answer recorded as an empty list has no item to compare keys with: only its kind (a list) is compared. Said out
+  // loud, once, so nobody thinks those paths were compared as deeply as the others.
+  const empties = fx.filter((f) => Array.isArray(f.body) && !f.body.length).map((f) => f.path);
+  if (empties.length) out.push({ id: "contract.empty_lists", about: `${empties.length} recorded answers are empty lists (${empties.join(", ")}): only their kind is compared, not their items' keys (skipped: the gateway had no item to record)`, skip: true, check: () => null });
   const cache = new Map();
   const answers = (dir) => { if (!cache.has(dir)) { try { cache.set(dir, askMock(repo, dir, paths)); } catch (e) { cache.set(dir, e); } } return cache.get(dir); };
   const mockDir = join(repo, "tools/mock_gateway");
@@ -147,6 +151,11 @@ export function cases(t) {
     finally { rmSync(dir, { recursive: true, force: true }); }
   } });
   return out;
+}
+
+// the line of KEYS in build/builder/live.js (where the fix goes), found when needed so it never goes stale
+function keysLine() {
+  try { return readFileSync(fileURLToPath(new URL("../../build/builder/live.js", import.meta.url)), "utf8").split("\n").findIndex((l) => /^const KEYS\b/.test(l)) + 1 || 1; } catch { return 1; }
 }
 
 function mkdirSyncCopy(repo, dir) {

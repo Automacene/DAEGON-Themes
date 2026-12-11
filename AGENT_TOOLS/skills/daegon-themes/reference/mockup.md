@@ -14,7 +14,7 @@ is made or anything is wired:
 3. Use real names from Survey's plug list and the DAEGON map; never read private data (the real notes, secrets).
 4. Show every state the theme has (selected and not, hover, danger armed), either in the screens or on a state sheet.
 5. Show it: `preview_start` with `themes-preview`, then
-   `http://127.0.0.1:8787/<theme>/mockup/index.html`. A file opened straight from disk renders without its
+   `http://localhost:8787/<theme>/mockup/index.html` (always `localhost`, never `127.0.0.1`). A file opened straight from disk renders without its
    stylesheets (the pane shows it as a flat snapshot); always use the server.
 6. Check before showing: no raw colours, px or ms in `kit.css`; no `style=` in `index.html`; zoom in on titles,
    buttons and states; confirm hover and click by computed style, since a screenshot can catch a fade halfway; test

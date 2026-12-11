@@ -318,7 +318,14 @@ export function cases(t, opts = {}) {
   const entries = walk(root);
   const regular = entries.filter((e) => e.st.isFile());
   const cache = new Map();
-  const read = (e) => { if (!cache.has(e.rel)) { let s = null; try { if (e.st.size <= 2 * MAX_FILE) { const b = readFileSync(e.abs); s = b.includes(0) ? null : b.toString("utf8"); } } catch { /* unreadable */ } cache.set(e.rel, s); } return cache.get(e.rel); };
+  // the text of a file, or null when it cannot be scanned (too big, a NUL byte, unreadable): a file that cannot be
+  // scanned FAILS its content cases (noText), it never passes them unseen
+  const why = new Map();
+  const read = (e) => { if (!cache.has(e.rel)) { let s = null; try {
+    if (e.st.size > 2 * MAX_FILE) why.set(e.rel, `is ${(e.st.size / 1024).toFixed(0)} KB, over the ${MAX_FILE * 2 / 1024} KB the content scan reads, so its text was not checked`);
+    else { const b = readFileSync(e.abs); if (b.includes(0)) why.set(e.rel, "holds a NUL byte, so its text cannot be checked (a text file never has one)"); else s = b.toString("utf8"); }
+  } catch { why.set(e.rel, "could not be read"); } cache.set(e.rel, s); } return cache.get(e.rel); };
+  const noText = (e) => fail(`${t.name}/${e.rel}`, 1, `${e.rel} ${why.get(e.rel) || "could not be scanned"}`, "shrink it or remove it; a theme file the scan cannot read is not accepted");
   // a drive that marks every file executable (a Windows-format disk) tells nothing; only a mixed theme can be judged
   const execBitMeaningful = !(regular.length >= 4 && regular.every((e) => e.st.mode & 0o111));
   const first = (list, rel) => {
@@ -361,20 +368,20 @@ export function cases(t, opts = {}) {
 
   // the text of each file
   for (const e of regular) {
-    if (!EXT.has(e.ext) || e.st.size > 2 * MAX_FILE) continue;
+    if (!EXT.has(e.ext)) continue;
     const rel = e.rel, F = (name) => `security.${name}.${rel}`;
-    if (!BINARY.has(e.ext)) out.push({ id: F("text"), about: `${rel} has no hidden characters and no obfuscation`, check: () => { const s = read(e); return s === null ? null : first(textFindings(s, rel, e.ext), rel); } });
-    if (e.ext === "css") out.push({ id: F("css"), about: `${rel} has no outside address and no dangerous style`, check: () => { const s = read(e); return s === null ? null : first(cssFindings(s, rel), rel); } });
-    if (e.ext === "svg") out.push({ id: F("svg"), about: `${rel} is a safe image`, check: () => { const s = read(e); return s === null ? null : first(svgFindings(s, rel), rel); } });
-    if (e.ext === "html") out.push({ id: F("html"), about: `${rel} has no frame, plug-in, form, redirect or script address`, check: () => { const s = read(e); return s === null ? null : first(htmlFindings(s, rel), rel); } });
-    if ((e.ext === "ts" || e.ext === "js") && CODE_DIRS.test(rel)) out.push({ id: F("code"), about: `${rel} makes no network call and runs no text`, check: () => { const s = read(e); return s === null ? null : first(codeFindings(s, rel), rel); } });
+    if (!BINARY.has(e.ext)) out.push({ id: F("text"), about: `${rel} has no hidden characters and no obfuscation`, check: () => { const s = read(e); return s === null ? noText(e) : first(textFindings(s, rel, e.ext), rel); } });
+    if (e.ext === "css") out.push({ id: F("css"), about: `${rel} has no outside address and no dangerous style`, check: () => { const s = read(e); return s === null ? noText(e) : first(cssFindings(s, rel), rel); } });
+    if (e.ext === "svg") out.push({ id: F("svg"), about: `${rel} is a safe image`, check: () => { const s = read(e); return s === null ? noText(e) : first(svgFindings(s, rel), rel); } });
+    if (e.ext === "html") out.push({ id: F("html"), about: `${rel} has no frame, plug-in, form, redirect or script address`, check: () => { const s = read(e); return s === null ? noText(e) : first(htmlFindings(s, rel), rel); } });
+    if ((e.ext === "ts" || e.ext === "js") && CODE_DIRS.test(rel)) out.push({ id: F("code"), about: `${rel} makes no network call and runs no text`, check: () => { const s = read(e); return s === null ? noText(e) : first(codeFindings(s, rel), rel); } });
     if (e.ext === "yaml") out.push({ id: F("yaml"), about: `${rel} holds no address`, check: () => {
-      const s = read(e); if (s === null) return null;
+      const s = read(e); if (s === null) return noText(e);
       const found = yamlFindings(s, rel);
       if (rel === "theme.yaml") { const l = []; leaves(t.manifest, "", l); for (const [p, v] of l) { const m = v.match(URL_IN_VALUE); if (m && !found.length) found.push({ line: 1, says: `theme.yaml${p} holds an address ('${show(v, 50)}')`, fix: "a theme file names no addresses; remove it" }); } }
       return first(found, rel);
     } });
-    if (e.ext === "md") out.push({ id: F("readme"), about: `${rel} links only to https: and to plain text`, check: () => { const s = read(e); return s === null ? null : first(readmeFindings(s, rel), rel); } });
+    if (e.ext === "md") out.push({ id: F("readme"), about: `${rel} links only to https: and to plain text`, check: () => { const s = read(e); return s === null ? noText(e) : first(readmeFindings(s, rel), rel); } });
   }
 
   // theme.yaml's keys

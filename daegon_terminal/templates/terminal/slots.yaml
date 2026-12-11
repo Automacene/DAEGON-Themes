@@ -26,7 +26,7 @@ slots:
     says: What the last choice did
   - id: keys
     accepts: key_hints
-    says: The controls, from theme.json
+    says: The controls, from theme.yaml
   # Brand slots, for white label (The designer, 2026-12-10). Made ready by the system with the app's brand file; a
   # theme places them or leaves them out. This theme leaves them unplaced (head.title already shows the product).
   - id: brand.product

@@ -1,7 +1,7 @@
-# The skills and hooks AGENT_TOOLS keeps copies of, and where each original lives. sync_tools.py keeps each pair the
+# The skills and hooks AGENT_TOOLS keeps copies of, and where each original lives. sync_tools.mjs keeps each pair the
 # same.
 # The skills and hooks for making a DAEGON theme, copied into AGENT_TOOLS so any agent (Claude, Codex or another) has
-# them in the repo. 'original' is where Claude uses them on the designer's machine; 'copy' is the repo's copy. sync_tools.py
+# them in the repo. 'original' is where Claude uses them on the designer's machine; 'copy' is the repo's copy. sync_tools.mjs
 # copies original -> copy (or copy -> original with --from-repo). The skill_keeper hook stops a turn once when a pair
 # differs. The designer, 2026-12-10: when a skill is edited, edit these as well so it is always updated.
 pairs:

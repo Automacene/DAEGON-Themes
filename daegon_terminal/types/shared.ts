@@ -1,6 +1,6 @@
 // Shapes shared by daegon_terminal's components: what the builder hands a component. Types only; no styling, no logic.
 
-/** The theme's marks (theme.json "marks"): the characters that tell state without colour. */
+/** The theme's marks (theme.yaml "marks"): the characters that tell state without colour. */
 export interface Marks {
   selected: string;
   path_separator: string;

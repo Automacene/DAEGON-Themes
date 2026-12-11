@@ -7,6 +7,22 @@ export function stripComments(text) {
   return text.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " "));
 }
 
+// a rule's body split at its ';' but not at one inside brackets or quotes: url(data:image/png;base64,...) stays whole
+function splitDecls(body) {
+  const parts = [];
+  let depth = 0, quote = null, from = 0;
+  for (let k = 0; k < body.length; k++) {
+    const c = body[k];
+    if (quote) { if (c === "\\") k++; else if (c === quote) quote = null; continue; }
+    if (c === '"' || c === "'") quote = c;
+    else if (c === "(") depth++;
+    else if (c === ")") depth = Math.max(0, depth - 1);
+    else if (c === ";" && !depth) { parts.push(body.slice(from, k)); from = k + 1; }
+  }
+  parts.push(body.slice(from));
+  return parts;
+}
+
 const lineAt = (text, i) => text.slice(0, i).split("\n").length;
 
 export function read(text) {
@@ -34,7 +50,7 @@ export function read(text) {
       const body = src.slice(i + 1, end);
       const decls = [];
       let offset = i + 1;
-      for (const part of body.split(";")) {
+      for (const part of splitDecls(body)) {
         const c = part.indexOf(":");
         if (c > 0 && part.trim()) {
           const lead = part.search(/\S/);

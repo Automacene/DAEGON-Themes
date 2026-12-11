@@ -229,6 +229,6 @@ navigation:
   # chain you came down. No jumps, no links elsewhere, no depth limit.
 # structure: One folder per atomic level (The designer, 2026-12-10): atoms = the tokens (atoms/: colors, typography, spacing,
 # sizes, durations, easings, animations (the movement types); main.css imports them); molecules = clusters of atoms (a
-# button is color + typography + spacing); organisms = built from atoms and molecules; templates = screen layouts with
-# named slots. types/ holds the TypeScript shapes the pieces share; generated/ holds the JavaScript built from the
+# Mark or a Key is color + typography + spacing); organisms = built from smaller components (a Button is an organism: it
+# uses Mark); templates = screen layouts with named slots. types/ holds the TypeScript shapes the pieces share; generated/ holds the JavaScript built from the
 # TypeScript (never edit it); mockup/ is the approved mockup.

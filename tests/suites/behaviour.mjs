@@ -140,6 +140,65 @@ export async function cases(t, opts = {}) {
       }).filter(Boolean));
       return out.length ? out.join("; ") : null;
     }, "build/builder/missing.css", "keep the panel inside the window: max-height and overflow in build/builder/missing.css"],
+    // live data and commands (the audit of 2026-12-10): what each screen reads is shown, and what a command sends is
+    // what the gateway expects. The gateway answers come from the mock, or are faked here with a route where the
+    // recorded answer is empty or plain.
+    ["a fixed screen that reads something shows what it read", async (p) => {
+      await p.route(/\/tree\/stack$/, (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ local: "probe_7", down: false }) }));
+      await walk(p, [{ row: "system" }, C, { row: "stack" }, C], k);
+      const facts = await p.evaluate(() => [...document.querySelectorAll('[data-slot="view"] dl.facts, [data-slot="detail"] dl.facts')].map((d) => d.innerText).join(" "));
+      return /local/.test(facts) && /probe_7/.test(facts) ? null : `the stack screen shows no facts of what it read (facts: '${facts.trim().slice(0, 80)}')`;
+    }, NAV, "a view (readAt and no picked value) reads its path in fill() and shows a record as facts"],
+    ["a list whose items open nothing shows its rows, and choosing one stays on the list", async (p) => {
+      await p.route(/\/tree\/functions$/, (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify([{ name: "fn_a", state: "ready" }, { name: "fn_b", state: "ready" }]) }));
+      await walk(p, [{ row: "runtime" }, C, { row: "functions" }, C], k);
+      const s = await selected(p);
+      if (s.kind !== "row" || s.label !== "fn_a") return `the functions list opens on '${s.label}', not its first row fn_a`;
+      await p.keyboard.press(C); await settled(p);
+      const at = await path(p), d = await p.evaluate(() => document.querySelector('[data-slot="detail"]')?.innerText || "");
+      if (at.at(-1) !== "functions") return `choosing a row opened ${at.join(" / ")}`;
+      return !(await p.$('[data-slot="detail"]')) || /fn_a/.test(d) ? null : `the detail panel does not show fn_a's record ('${d.trim().slice(0, 60)}')`;
+    }, NAV, "an items_only list fills with rowOf(rec) info rows (fill(), itemsOnly) that never open"],
+    ["a name typed into a form fills its part of the command's address", async (p) => {
+      const sent = []; p.on("request", (r) => { if (r.method() !== "GET") sent.push(`${r.method()} ${decodeURIComponent(new URL(r.url()).pathname)}`); });
+      await walk(p, [{ row: "tools" }, C, { row: "all commands" }, C, { row: "secrets" }, C, { button: "secrets set" }, C, { field: "name" }, C], k);
+      await p.keyboard.type("probe_key"); await p.keyboard.press(D); await settled(p);
+      await walk(p, [{ field: "value" }, C], k); await p.keyboard.type("x"); await p.keyboard.press(D); await settled(p);
+      await walk(p, [{ button: "secrets set" }, C], k);
+      if (danger.confirm === "second_press") { await p.keyboard.press(C); }
+      await p.waitForFunction(() => !/running/.test(document.querySelector('[data-slot="reply"]')?.textContent || ""), null, { timeout: 5000 });
+      const hit = sent.find((s) => /secrets\//.test(s));
+      return hit && /\/secrets\/probe_key$/.test(hit) ? null : `the command went to '${hit || sent.join(", ") || "nowhere"}', not secrets/probe_key`;
+    }, "build/builder/live.js", "fill the path's {params} from the typed values by name (live.js fillPathBy), then from the picked items"],
+    ["a workflow runs through the gateway's test command with its inputs packed", async (p) => {
+      const sent = []; p.on("request", (r) => { if (r.method() !== "GET") sent.push({ at: decodeURIComponent(new URL(r.url()).pathname), body: r.postData() || "" }); });
+      await walk(p, [{ row: "activity" }, C, { row: "workflows" }, C, { row: "notes" }, C, { row: "count_notes" }, C, { button: "run" }, C], k);
+      await p.waitForFunction(() => !/running/.test(document.querySelector('[data-slot="reply"]')?.textContent || ""), null, { timeout: 5000 });
+      const hit = sent.find((s) => /count_notes/.test(s.at));
+      if (!hit) return `running count_notes sent nothing (sent: ${sent.map((s) => s.at).join(", ") || "none"}; reply '${(await reply(p)).trim()}')`;
+      let body = {}; try { body = JSON.parse(hit.body); } catch { /* shown below */ }
+      return /workflows\/count_notes:test$/.test(hit.at) && body.integration === true && typeof body.input === "string"
+        ? null : `it sent ${hit.at} with ${hit.body.slice(0, 80)}; DAEGON Control sends workflows/<file>:test with integration true and the inputs as JSON text`;
+    }, "build/builder/from_blueprint.js", "a workflow with no path of its own runs through control.test.run (viaTest), as DAEGON Control's LaunchWindow does"],
+    ["what a command gives back shows until the selection moves", async (p) => {
+      await p.route(/count_notes(:|%3A)test$/, (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ result: { notes_counted: 42 } }) }));
+      await walk(p, [{ row: "activity" }, C, { row: "workflows" }, C, { row: "notes" }, C, { row: "count_notes" }, C, { button: "run" }, C], k);
+      await p.waitForFunction(() => !/running/.test(document.querySelector('[data-slot="reply"]')?.textContent || ""), null, { timeout: 5000 });
+      const where = await p.$('[data-slot="detail"]') ? '[data-slot="detail"]' : '[data-slot="reply"]';
+      const shown = await p.evaluate((s) => document.querySelector(s)?.innerText || "", where);
+      if (!/notes.counted/.test(shown) || !/42/.test(shown)) return `the answer {notes_counted: 42} is not shown ('${shown.trim().slice(0, 80)}')`;
+      if (where !== '[data-slot="detail"]') return null;
+      await p.keyboard.press(U); await settled(p);
+      const after = await p.evaluate(() => document.querySelector('[data-slot="detail"]')?.innerText || "");
+      return /notes.counted/.test(after) ? "the answer stayed after the selection moved" : null;
+    }, NAV, "keep a command's object result in lastResult, drawn in the detail panel until a move"],
+    ["picking two names for a field of several names fills both", async (p) => {
+      await p.route(/\/tree\/functions$/, (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify([{ name: "fn_a", state: "ready" }, { name: "fn_b", state: "ready" }]) }));
+      await walk(p, [{ row: "runtime" }, C, { row: "functions" }, C, { button: "remove" }, C, { field: "names" }, C, { row: "fn_a" }, C], k);
+      await walk(p, [{ field: "names" }, C, { row: "fn_b" }, C], k);
+      const value = await p.evaluate(() => [...document.querySelectorAll(".field")].find((f) => /names/.test(f.textContent))?.querySelector(".field-value")?.textContent);
+      return value === "fn_a, fn_b" ? null : `after picking fn_a then fn_b the field shows '${value}'`;
+    }, NAV, "a pick for a list/array field adds to a comma list (choose(), pick.several) instead of replacing"],
     ["walking the app logs no error", async (p, errors) => {
       await walk(p, [{ row: "runtime" }, C, { row: "services" }, C, D, C, B, B, ...SET_FORM, { field: "machine" }, C, C, B, B], k);
       return errors.length ? `the page logged: ${errors[0]}` : null;

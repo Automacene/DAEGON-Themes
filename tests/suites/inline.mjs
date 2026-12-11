@@ -5,7 +5,7 @@
 //            in the theme's components (.ts and generated .js) and in the builder;
 //   CSS      a rule outside atoms/, molecules/, organisms/ and the template (a stray stylesheet in the theme).
 // The builder's own marks for missing components (build/builder/missing.css) are the builder's, not a theme's look.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 export const name = "inline";
 
@@ -17,7 +17,8 @@ export function cases(t) {
   const fail = (file, line, says, fix) => ({ file, line, says, fix });
   const scan = (label, rel, abs, patterns, kind) => {
     let text;
-    try { text = readFileSync(abs, "utf8"); } catch { return; }
+    try { text = readFileSync(abs, "utf8"); }
+    catch { out.push({ id: `inline.${kind}.${label}`, about: `${label} can be read to check for inline style`, check: () => fail(rel, 1, `${rel} cannot be read, so it cannot be checked for inline style`, "restore the file, or remove it from this list if it is gone for good") }); return; }
     const lines = text.split("\n");
     out.push({ id: `inline.${kind}.${label}`, about: `${label} has no inline style`, check: () => {
       for (let i = 0; i < lines.length; i++) {
@@ -45,7 +46,9 @@ export function cases(t) {
       return m ? fail(`${t.name}/${f}`, text.slice(0, m.index).split("\n").length, `the mockup ${f} has an inline style`, "the mockup is the reference: use the theme's classes there too") : null;
     } });
   // the builder: it only ever sets classes and text
-  for (const f of ["index.html", "draw.js", "navigate.js", "from_blueprint.js", "load_theme.js", "live.js"]) {
+  let listed = [];
+  try { listed = readdirSync(join(t.repo, "build/builder")).filter((f) => /\.(js|html)$/.test(f)); } catch { /* the named files then fail below */ }
+  for (const f of new Set(["index.html", "draw.js", "navigate.js", "from_blueprint.js", "load_theme.js", "live.js", ...listed])) {
     const rel = `build/builder/${f}`, abs = join(t.repo, rel);
     scan(rel, rel, abs, f.endsWith(".html") ? MARKUP : CODE, f.endsWith(".html") ? "markup" : "code");
   }

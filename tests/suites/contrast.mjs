@@ -6,6 +6,7 @@
 // The colours are read from the CSS itself: tokens are followed through var() chains, a rule's text colour is paired
 // with the background it sits on (its own, the component's base class, or the page ground).
 // Raw Node, no packages. The pure helpers are exported so the formula can be tested against known values.
+import { readdirSync } from "node:fs";
 export const name = "contrast";
 
 export const AA_TEXT = 4.5, AA_LARGE = 3, AA_PART = 3;
@@ -318,8 +319,10 @@ export function cases(t) {
     } });
   }
 
-  // formula checks: known values for the maths this suite stands on
-  out.push(...formulaCases());
+  // formula checks: known values for the maths this suite stands on. They are about the code, not a theme, so they run
+  // once (with the first theme), not once per theme
+  const first = readdirSync(t.repo).filter((n) => /^daegon_[a-z0-9_]+$/.test(n)).sort()[0] === t.name;
+  if (first) out.push(...formulaCases());
   return out;
 }
 
