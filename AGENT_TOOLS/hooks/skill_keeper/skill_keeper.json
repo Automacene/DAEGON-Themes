@@ -31,10 +31,27 @@
   "strict_skills": [
     "atomic-ui",
     "daegon-themes",
-    "skill-keeper",
     "daegon-themes-build-pieces",
     "daegon-themes-new-theme",
-    "daegon-themes-run"
+    "daegon-themes-run",
+    "frontier-lab",
+    "frontier-lab-capture",
+    "frontier-lab-design",
+    "frontier-lab-record",
+    "frontier-lab-run",
+    "liminal-memory",
+    "liminal-memory-api",
+    "liminal-memory-chat",
+    "liminal-memory-check",
+    "liminal-memory-context",
+    "liminal-memory-conversation",
+    "liminal-memory-design-pools",
+    "liminal-memory-learning",
+    "power-of-ten",
+    "power-of-ten-check",
+    "power-of-ten-write",
+    "skill-builder",
+    "skill-keeper"
   ],
   "keep_current": [
     {
@@ -62,6 +79,69 @@
       ],
       "prompt_by": "themes_router",
       "_prompt_by": "Its message line comes from the themes_router hook (the master control), so the keeper prints none for it."
+    },
+    {
+      "skill": "liminal-memory",
+      "skill_file": "~/.claude/skills/liminal-memory/SKILL.md",
+      "watch": [
+        "<drive>/daegon_services/services/mind_core",
+        "<drive>/daegon_services/services/assistant_core",
+        "<drive>/engram",
+        "<drive>/Automacene/liminal-memory",
+        "<drive>/Automacene/conversation"
+      ],
+      "words": [
+        "assistant.?memory",
+        "memory pools?",
+        "pools?",
+        "mind_core",
+        "recall",
+        "window pool",
+        "cold storage",
+        "engram",
+        "liminal"
+      ],
+      "prompt_by": "master_control"
+    },
+    {
+      "skill": "frontier-lab",
+      "skill_file": "~/.claude/skills/frontier-lab/SKILL.md",
+      "watch": [
+        "<drive>/engram/DONT_TOUCH"
+      ],
+      "words": [
+        "idea",
+        "experiment",
+        "hypothesis",
+        "what if",
+        "gap",
+        "frontier",
+        "fringe",
+        "research this",
+        "try this",
+        "could we",
+        "would it be possible",
+        "i wonder"
+      ],
+      "prompt_by": "master_control"
+    },
+    {
+      "skill": "power-of-ten",
+      "skill_file": "~/.claude/skills/power-of-ten/SKILL.md",
+      "watch": [
+        "<drive>/daegon_services",
+        "<drive>/engram",
+        "<drive>/DAEGON-Themes",
+        "~/.claude/hooks"
+      ],
+      "words": [
+        "power of (10",
+        "ten)",
+        "holzmann",
+        "coding rules",
+        "safety.critical"
+      ],
+      "prompt_by": "master_control"
     }
   ],
   "repos": [
@@ -106,6 +186,37 @@
         "daegon-themes-build-pieces",
         "daegon-themes-new-theme",
         "daegon-themes-run"
+      ]
+    },
+    {
+      "skill": "liminal-memory",
+      "routes_file": "~/.claude/skills/liminal-memory/reference/routes.yaml",
+      "routed_skills": [
+        "liminal-memory-design-pools",
+        "liminal-memory-context",
+        "liminal-memory-learning",
+        "liminal-memory-check",
+        "liminal-memory-api",
+        "liminal-memory-chat",
+        "liminal-memory-conversation"
+      ]
+    },
+    {
+      "skill": "frontier-lab",
+      "routes_file": "~/.claude/skills/frontier-lab/reference/routes.yaml",
+      "routed_skills": [
+        "frontier-lab-capture",
+        "frontier-lab-design",
+        "frontier-lab-run",
+        "frontier-lab-record"
+      ]
+    },
+    {
+      "skill": "power-of-ten",
+      "routes_file": "~/.claude/skills/power-of-ten/reference/routes.yaml",
+      "routed_skills": [
+        "power-of-ten-write",
+        "power-of-ten-check"
       ]
     }
   ],

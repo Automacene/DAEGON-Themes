@@ -1,6 +1,16 @@
 /* daegon_terminal typography. Every value lives in exactly one token file; components read only these variables. */
+/* Departure Mono (pixel terminal face, SIL Open Font License: fonts/DepartureMono-OFL.md), shipped in the theme so
+   every machine draws the same letters; the designer's pick, 2026-12-10. Characters it lacks fall to the next fonts. */
+@font-face {
+  font-family: "Departure Mono";
+  src: url("fonts/DepartureMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
 :root {
-  --type-font: "JetBrains Mono", "IBM Plex Mono", "Cascadia Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+  --type-font: "Departure Mono", "DejaVu Sans Mono", ui-monospace, monospace;
   --type-size-small: 12px;
   --type-size-body: 15px;
   --type-size-title: 15px;

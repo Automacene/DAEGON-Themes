@@ -4,7 +4,7 @@
 // rule must catch it. Then the other way: correct changes are planted, and NO suite may fail on them, so a test can
 // never cry wolf. An untouched copy must pass. A test that can never fail proves nothing; one that fails on good work
 // gets ignored.
-import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -44,6 +44,10 @@ const MUST_CATCH = [
   ["an unknown token", T("molecules/Rule.css"), (s) => s.replace("var(--color-line)", "var(--color-nowhere)"), "values"],
   // atoms are atoms
   ["a value in atoms/main.css", T("atoms/main.css"), (s) => s + "\n:root { --color-x: #000; }\n", "atoms"],
+  ["a shipped font without its license", DO((d) => rmSync(join(d, "atoms", "fonts", "DepartureMono-OFL.md"))), null, "atoms"],
+  ["a font file nothing loads", DO((d) => copyFileSync(join(d, "atoms", "fonts", "DepartureMono-Regular.woff2"), join(d, "atoms", "fonts", "Spare-Regular.woff2"))), null, "atoms"],
+  ["a stray file among the fonts", DO((d) => writeFileSync(join(d, "atoms", "fonts", "notes.md"), "x\n")), null, "atoms"],
+  ["a font loaded from the internet", T("atoms/typography.css"), (s) => s.replace('url("fonts/DepartureMono-Regular.woff2")', 'url("https://example.com/x.woff2")'), "security"],
   ["a class styled in an atom file", T("atoms/colors.css"), (s) => s + "\n.x { color: var(--color-text); }\n", "atoms"],
   ["a token in the wrong atom file", T("atoms/sizes.css"), (s) => s.replace("--size-control:", "--color-control:"), "atoms"],
   ["a token defined twice", T("atoms/spacing.css"), (s) => s.replace("--space-xs: 4px;", "--space-xs: 4px;\n  --space-xs: 5px;"), "atoms"],

@@ -40,7 +40,8 @@ export function read(text) {
       const cut = segment.lastIndexOf(";") + 1;
       const head = segment.slice(cut).trim();
       const headStart = start + cut + segment.slice(cut).search(/\S/);
-      if (head.startsWith("@")) {
+      // @font-face, @page and @property hold declarations like a rule; other at-rules (@media, @keyframes) hold rules
+      if (head.startsWith("@") && !/^@(font-face|page|property)\b/.test(head)) {
         const kf = head.match(/^@keyframes\s+([\w-]+)/);
         if (kf) keyframes.push(kf[1]);
         stack.push({ at: head, keyframes: !!kf });

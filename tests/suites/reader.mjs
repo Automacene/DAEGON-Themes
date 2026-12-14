@@ -18,6 +18,7 @@ const CASES = [
   ["a value with a colon inside (the property name)", ".a { background: url(data:image/png;base64,AA); }", (r) => r.rules[0].decls[0][0] === "background"],
   // a ';' inside brackets or quotes is part of the value (the reader's limit found by the audit of 2026-12-10, fixed)
   ["a value with a ';' inside url() (the whole value)", ".a { background: url(data:image/png;base64,AA); }", (r) => r.rules[0].decls[0][1] === "url(data:image/png;base64,AA)"],
+  ["@font-face is read as a rule with its declarations, and the next rule is outside it", "@font-face { font-family: \"X\"; src: url(\"fonts/x.woff2\") format(\"woff2\"); }\n.b { color: blue; }", (r) => r.rules[0].selector === "@font-face" && r.rules[0].decls.some(([k, v]) => k === "src" && /fonts\/x\.woff2/.test(v)) && r.rules[1].selector === ".b" && r.rules[1].at === null],
   ["several selectors", ".a, .b .c { color: red; }", (r) => r.rules[0].selector === ".a, .b .c"],
   ["classes and which start their part", null, () => eq(classesIn(".a.b .c, .d").map((k) => [k.name, k.base]), [["a", true], ["b", false], ["c", false], ["d", true]])],
   ["the subject of a selector part", null, () => subjectOf(".row.is-selected .caret") === "caret" && subjectOf(".a > .b") === "b" && subjectOf(".a") === "a"],

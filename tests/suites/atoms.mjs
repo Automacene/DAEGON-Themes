@@ -1,4 +1,5 @@
-// Atoms are atoms: the tokens, CSS only, one small file per kind, and nothing else in atoms/.
+// Atoms are atoms: the tokens, CSS only, one small file per kind, and nothing else in atoms/. The one exception is
+// atoms/fonts/: the font files typography.css loads with @font-face (woff2 only), each with its license as .md.
 // The designer, 2026-12-10: "atoms are the basic building blocks"; every value lives in exactly one file.
 export const name = "atoms";
 
@@ -8,7 +9,8 @@ export const KINDS = { "colors.css": "--color-", "typography.css": "--type-", "s
 
 export function cases(t) {
   const out = [];
-  const atomFiles = t.files.filter((f) => f.startsWith("atoms/"));
+  const atomFiles = t.files.filter((f) => f.startsWith("atoms/") && !f.startsWith("atoms/fonts/"));
+  const fontFiles = t.files.filter((f) => f.startsWith("atoms/fonts/"));
   const fail = (file, line, says, fix) => ({ file, line, says, fix });
 
   for (const f of atomFiles) {
@@ -17,6 +19,27 @@ export function cases(t) {
       base === "main.css" || base in KINDS ? null
         : fail(f, 1, `${f} is not one of the atom kinds (${Object.keys(KINDS).join(", ")}, main.css)`,
           "give each kind of value its own file with one of those names, or ask the designer for a new kind") });
+  }
+
+  // a font the theme ships: a woff2 file, its license beside it, and typography.css loading it
+  const typography = t.css.get("atoms/typography.css");
+  const loaded = typography ? typography.rules.filter((r) => r.selector === "@font-face")
+    .map((r) => ((r.decls.find(([k]) => k === "src") || [])[1] || "").match(/url\(["']?([^"')]+)["']?\)/)?.[1]).filter(Boolean) : [];
+  for (const f of fontFiles) {
+    const base = f.slice("atoms/fonts/".length);
+    out.push({ id: `atoms.font.${base}`, about: `${f} is a font file or a font's license`, check: () => {
+      if (base.endsWith(".woff2")) return loaded.includes(`fonts/${base}`) ? null
+        : fail(f, 1, `${f} is shipped but typography.css never loads it`, `add an @font-face in atoms/typography.css with src: url("fonts/${base}"), or remove the file`);
+      if (/-OFL\.md$|-LICENSE\.md$/.test(base)) return null;
+      return fail(f, 1, `${f} is neither a woff2 font nor a font's license (<name>-OFL.md or <name>-LICENSE.md)`, "keep only fonts and their licenses in atoms/fonts/");
+    } });
+  }
+  for (const u of loaded) {
+    const stem = u.replace(/^fonts\//, "").replace(/-[^-]*\.woff2$/, "");
+    out.push({ id: `atoms.font.loaded.${u}`, about: `the font typography.css loads (${u}) is in the theme with its license`, check: () =>
+      !t.files.includes(`atoms/${u}`) ? fail("atoms/typography.css", 1, `atoms/typography.css loads ${u}, which is not in the theme`, "put the woff2 file in atoms/fonts/, or fix the path")
+        : fontFiles.some((f) => f.startsWith(`atoms/fonts/${stem}-`) && f.endsWith(".md")) ? null
+        : fail(`atoms/${u}`, 1, `atoms/${u} has no license beside it`, `add its license as atoms/fonts/${stem}-OFL.md (or -LICENSE.md): a shared theme must carry the font's terms`) });
   }
 
   const main = t.css.get("atoms/main.css");
@@ -37,9 +60,11 @@ export function cases(t) {
 
   for (const f of atomFiles.filter((f) => f !== "atoms/main.css")) {
     const parsed = t.css.get(f);
+    if (!parsed) continue;   // not CSS: atoms.kind above already fails it
     for (const r of parsed.rules) {
       out.push({ id: `atoms.only_tokens.${f}:${r.line}`, about: `${f}:${r.line} holds only tokens`, check: () => {
         if (r.selector === ":root") return null;
+        if (r.selector === "@font-face" && f === "atoms/typography.css") return null;   // loads a font the theme ships
         if (r.inKeyframes && f === "atoms/animations.css") return null;   // the movement types
         return fail(f, r.line, `${f} styles '${r.selector}': an atom file holds only tokens (:root { --name: value })`,
           "move that style into the molecule or organism that owns the element; keep only the value here");

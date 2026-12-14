@@ -11,6 +11,10 @@ daegon_<name>/
   atoms/       the tokens, CSS only, one small file per kind: colors.css, typography.css, spacing.css, sizes.css,
                durations.css, easings.css, animations.css; main.css only imports them (no values in it).
                Every value lives in exactly one file.
+  atoms/fonts/ the font files typography.css loads with @font-face: woff2 only, each with its license beside it as
+               <Name>-OFL.md (or -LICENSE.md); never a font from the internet. A shared theme ships its font so every
+               machine draws the same letters (tests: atoms.font.*, security). daegon_terminal: Departure Mono
+               (the designer's pick, 2026-12-10).
   molecules/   clusters of atoms ONLY, one piece per file (its CSS, and its TypeScript when it builds an element):
                Text, Caret, Mark, Rule, Key, Required, Default, Limits, Toggle, FieldKind, Values, Locked,
                Scrollbar, PathPart, LogLine, Says, ValueList, Secret

@@ -66,6 +66,13 @@ export async function open(name = "chromium", repo = REPO) {
     pg.on("requestfailed", (r) => errors.push(`request failed: ${r.url().replace(server.url, "")} (${r.failure()?.errorText || "?"})`));
     pg.on("response", (r) => { if (r.status() >= 400) errors.push(`answered ${r.status()}: ${r.url().replace(server.url, "")}`); });
     await pg.goto(server.url + path, { waitUntil: "networkidle" });
+    // the machine's network changing mid-load (docker adding or removing an interface) makes Chromium drop the
+    // page's module requests with ERR_NETWORK_CHANGED, leaving a blank page that is not the theme's fault: load it
+    // once more, and say so in the errors only if it happens again
+    if (errors.some((e) => e.includes("ERR_NETWORK_CHANGED"))) {
+      errors.length = 0;
+      await pg.goto(server.url + path, { waitUntil: "networkidle" });
+    }
     return { page: pg, errors, close: () => context.close() };
   };
   // the first page a fresh browser draws loads the whole app cold (the blueprint, every theme file): done once here,
